@@ -436,3 +436,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   .room__slogan{font-size:1.75rem!important}
 }
 .room__slogan em{white-space:nowrap}
+
+/* ---------- SEO: ορατός τίτλος σελίδας ---------- */
+.room__titles{display:flex;flex-direction:column;gap:10px}
+.room__h1{margin:0;font:300 12px/1.4 var(--body);letter-spacing:.22em;text-transform:uppercase;color:var(--shade)}
+@media (max-width:760px){.room__titles{align-items:center;text-align:center}.room__h1{font-size:10.5px;letter-spacing:.16em;max-width:30ch}}
