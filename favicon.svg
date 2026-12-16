@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><style>.m{stroke:#2b2824;fill:none}.t{fill:#2b2824}@media (prefers-color-scheme:dark){.m{stroke:#ece8df}.t{fill:#ece8df}}</style>
+<defs><mask id="gap"><rect width="64" height="64" fill="#fff"/><circle cx="47" cy="13" r="13.5" fill="#000"/></mask></defs>
+<g mask="url(#gap)">
+ <rect class="m" x="13.5" y="7" width="31" height="51" rx="7.5" stroke-width="3.4"/>
+ <path class="m" d="M24 13.5h10M23 51.5h12" stroke-width="2.8" stroke-linecap="round"/>
+</g>
+<text class="t" x="29" y="43" text-anchor="middle" font-family="Didot,'Bodoni 72','Bodoni MT','Times New Roman',Georgia,serif" font-size="30">S</text>
+<path d="M47 3a10 10 0 1 1-6.3 17.8l-5.2 2.1 1.9-5.3A10 10 0 0 1 47 3z" fill="#dac1a7"/>
+<path d="M47 18.6c-3.9-2.6-5.6-4.4-5.6-6.4a2.8 2.8 0 0 1 5.6-.9 2.8 2.8 0 0 1 5.6.9c0 2-1.7 3.8-5.6 6.4z" fill="#0b0a09"/>
+</svg>
