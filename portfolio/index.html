@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Johnny Skout — Junior Web Developer · Portfolio</title>
+  <meta name="description" content="Junior web developer in Lesvos, Greece. Four live websites for real businesses — built, shipped and maintained end to end with React, TypeScript and vanilla JavaScript.">
+  <meta name="theme-color" content="#0b0a09">
+  <link rel="canonical" href="https://skoutstudio.gr/portfolio/">
+  <meta property="og:title" content="Johnny Skout — Junior Web Developer">
+  <meta property="og:description" content="Four live websites for real businesses, built and shipped end to end.">
+  <meta property="og:url" content="https://skoutstudio.gr/portfolio/">
+  <meta property="og:image" content="https://skoutstudio.gr/portfolio/img/skoutstudio.webp">
+  <meta property="og:type" content="profile">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="../fonts/gfs-didot-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <style>
+    @font-face{font-family:"Didot GFS";font-weight:400;font-display:swap;src:url(../fonts/gfs-didot-latin-400-normal.woff2) format("woff2")}
+    @font-face{font-family:"Manrope";font-weight:300;font-display:swap;src:url(../fonts/manrope-latin-300-normal.woff2) format("woff2")}
+    @font-face{font-family:"Manrope";font-weight:400;font-display:swap;src:url(../fonts/manrope-latin-400-normal.woff2) format("woff2")}
+    @font-face{font-family:"Manrope";font-weight:600;font-display:swap;src:url(../fonts/manrope-latin-600-normal.woff2) format("woff2")}
+
+    :root{
+      --bg:#0b0a09; --bg2:#12110f; --line:rgba(233,229,217,.12); --line2:rgba(233,229,217,.22);
+      --ink:#ece8df; --dim:#a39d94; --faint:#6f6a62; --gold:#c9b199; --gold2:#e5d5bd;
+      --serif:"Didot GFS",Didot,"Bodoni 72","Bodoni MT",Georgia,serif;
+      --sans:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+      --pad:clamp(20px,5vw,64px);
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+    body{background:var(--bg);color:var(--ink);font:400 16px/1.65 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+    a{color:inherit;text-decoration:none}
+    ul{list-style:none}
+    img{display:block;max-width:100%;height:auto}
+    :focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:2px}
+    ::selection{background:var(--gold);color:var(--bg)}
+    .wrap{max-width:1180px;margin:0 auto;padding:0 var(--pad)}
+    .label{font:300 11.5px/1.4 var(--sans);letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
+    .serif{font-family:var(--serif);font-weight:400}
+    .rule{height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.5}
+
+    /* header */
+    .top{position:sticky;top:0;z-index:20;background:rgba(11,10,9,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+    .top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:68px}
+    .brand{font:400 22px/1 var(--serif);letter-spacing:.01em}
+    .brand small{display:block;margin-top:5px;font:300 9.5px/1 var(--sans);letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
+    .nav{display:flex;align-items:center;gap:clamp(14px,2.4vw,30px);font:300 12px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
+    .nav a:hover{color:var(--ink)}
+    .btn{display:inline-flex;align-items:center;gap:10px;padding:13px 22px;border:1px solid var(--gold);border-radius:99px;font:400 12px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--ink);transition:background .25s,color .25s}
+    .btn:hover{background:var(--gold);color:var(--bg)}
+    .btn--solid{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+    .btn--solid:hover{background:var(--gold);border-color:var(--gold)}
+    .nav .btn{padding:10px 16px;color:var(--ink)}
+
+    /* hero */
+    .hero{position:relative;padding:clamp(72px,12vh,130px) 0 clamp(56px,9vh,90px)}
+    .hero::before{content:"";position:absolute;left:50%;top:0;width:min(1100px,140vw);height:100%;transform:translateX(-50%);background:radial-gradient(ellipse 50% 60% at 50% 0,rgba(201,177,153,.16),transparent 70%);pointer-events:none}
+    .hero .wrap{position:relative}
+    .hero h1{margin-top:22px;max-width:15ch;font:400 clamp(2.7rem,7vw,5.6rem)/1.02 var(--serif);letter-spacing:-.005em}
+    .hero h1 em{font-style:normal;color:var(--gold2)}
+    .hero p.lead{margin-top:26px;max-width:58ch;font-size:clamp(1.02rem,1.5vw,1.15rem);color:var(--dim)}
+    .hero .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
+    .facts{display:grid;grid-template-columns:repeat(4,1fr);margin-top:clamp(48px,8vh,80px);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+    .facts div{padding:22px 18px 20px 0}
+    .facts div+div{padding-left:20px;border-left:1px solid var(--line)}
+    .facts b{display:block;font:400 clamp(1.8rem,3.2vw,2.5rem)/1 var(--serif);color:var(--ink)}
+    .facts span{display:block;margin-top:10px;font:300 11px/1.45 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+
+    /* sections */
+    section{padding:clamp(64px,10vh,110px) 0}
+    .head{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:clamp(36px,6vh,56px)}
+    .head h2{margin-top:12px;font:400 clamp(2.1rem,4.6vw,3.4rem)/1.05 var(--serif)}
+    .head p{max-width:42ch;color:var(--dim)}
+
+    /* case studies */
+    .case{display:grid;grid-template-columns:1.12fr 1fr;gap:clamp(28px,5vw,64px);align-items:start;padding:clamp(40px,6vh,64px) 0;border-top:1px solid var(--line)}
+    .case:nth-of-type(even) .shots{order:2}
+    .shots{position:relative;padding-bottom:9%}
+    .shots .desk{border-radius:10px;border:1px solid var(--line2);box-shadow:0 30px 80px -30px rgba(0,0,0,.9)}
+    .shots .phone{position:absolute;right:-2%;bottom:0;width:26%;border-radius:20px;border:5px solid #1c1a17;box-shadow:0 0 0 1px var(--line2),0 24px 50px -10px rgba(0,0,0,.85)}
+    .case:nth-of-type(even) .shots .phone{right:auto;left:-2%}
+    .num{font:300 11.5px/1 var(--sans);letter-spacing:.3em;color:var(--faint)}
+    .case h3{margin-top:14px;font:400 clamp(1.9rem,3.4vw,2.6rem)/1.08 var(--serif)}
+    .case .where{margin-top:10px}
+    .case .brief{margin-top:20px;color:var(--dim)}
+    .case h4{margin:24px 0 10px;font:300 11px/1 var(--sans);letter-spacing:.28em;text-transform:uppercase;color:var(--gold)}
+    .ticks li{position:relative;padding:5px 0 5px 22px;font-size:15px;line-height:1.55}
+    .ticks li::before{content:"";position:absolute;left:2px;top:14px;width:9px;height:1px;background:var(--gold)}
+    .ticks code{font:400 13px/1 ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:var(--gold2);background:rgba(233,229,217,.06);padding:2px 6px;border-radius:4px}
+    .stack{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+    .stack li{padding:6px 12px;border:1px solid var(--line2);border-radius:99px;font:300 11.5px/1 var(--sans);letter-spacing:.12em;color:var(--ink)}
+    .links{display:flex;flex-wrap:wrap;gap:22px;margin-top:24px;font:400 12px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase}
+    .links a{padding-bottom:6px;border-bottom:1px solid var(--gold);color:var(--ink)}
+    .links a:hover{color:var(--gold2)}
+
+    /* about + skills */
+    .two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,6vw,80px)}
+    .about p{color:var(--dim);margin-top:18px;max-width:56ch}
+    .about p:first-of-type{margin-top:0;color:var(--ink);font:400 clamp(1.35rem,2.2vw,1.65rem)/1.35 var(--serif)}
+    .skills h3{font:300 11px/1 var(--sans);letter-spacing:.28em;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
+    .skills h3:not(:first-child){margin-top:32px}
+    .skills ul{display:flex;flex-wrap:wrap;gap:8px}
+    .skills li{padding:8px 14px;border:1px solid var(--line2);border-radius:99px;font-size:14px}
+    .skills ul.learning li{border-style:dashed;color:var(--dim)}
+
+    /* beyond code */
+    .beyond{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+    .beyond div{padding:28px 26px;background:var(--bg2)}
+    .beyond div+div{border-left:1px solid var(--line)}
+    .beyond b{display:block;font:400 clamp(2rem,3.6vw,2.8rem)/1 var(--serif)}
+    .beyond em{font-style:normal;color:var(--gold2)}
+    .beyond span{display:block;margin-top:12px;color:var(--dim);font-size:14.5px}
+
+    /* contact */
+    .contact{text-align:center}
+    .contact h2{margin-top:14px;font:400 clamp(2.4rem,6vw,4.6rem)/1.04 var(--serif)}
+    .contact h2 em{font-style:normal;color:var(--gold2)}
+    .contact p{margin:20px auto 0;max-width:52ch;color:var(--dim)}
+    .contact .cta{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:34px}
+    footer{padding:30px 0 40px;border-top:1px solid var(--line);font:300 11px/1.6 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--faint)}
+    footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+    footer a:hover{color:var(--ink)}
+
+    /* reveal */
+    .rv{opacity:0;transform:translateY(18px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
+    .rv.in{opacity:1;transform:none}
+    .no-js .rv{opacity:1;transform:none}
+
+    @media (max-width:900px){
+      .nav a:not(.btn){display:none}
+      .facts{grid-template-columns:1fr 1fr}
+      .facts div:nth-child(3){padding-left:0;border-left:0}
+      .facts div:nth-child(n+3){border-top:1px solid var(--line)}
+      .case{grid-template-columns:1fr}
+      .case:nth-of-type(even) .shots{order:0}
+      .two{grid-template-columns:1fr}
+      .beyond{grid-template-columns:1fr}
+      .beyond div+div{border-left:0;border-top:1px solid var(--line)}
+      .head{display:block}
+      .head p{margin-top:14px}
+    }
+    @media (max-width:520px){
+      .brand small{display:none}
+      .hero .cta .btn,.contact .cta .btn{flex:1 1 100%;justify-content:center}
+      .shots .phone{width:30%}
+    }
+    @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rv{opacity:1;transform:none;transition:none}}
+  </style>
+</head>
+<body class="no-js">
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top">Johnny Skout<small>Web developer · Lesvos, Greece</small></a>
+    <nav class="nav" aria-label="Main">
+      <a href="#work">Work</a>
+      <a href="#about">About</a>
+      <a href="#skills">Skills</a>
+      <a class="btn" href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <p class="label rv">Junior web developer · Open to work</p>
+      <h1 class="rv">I build websites that <em>real businesses</em> use every day.</h1>
+      <p class="lead rv">Four live sites for local businesses in Lesvos, Greece, each taken from first conversation to design, code, deployment and SEO. I'm looking for a junior front-end or web developer role where I can keep shipping and learn from a strong team.</p>
+      <div class="cta rv">
+        <a class="btn btn--solid" href="#work">See the work</a>
+        <a class="btn" href="https://github.com/SkoutStudio" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn" href="mailto:info@skoutstudio.gr">Email me</a>
+      </div>
+      <div class="facts rv">
+        <div><b>4</b><span>Live websites for real clients</span></div>
+        <div><b>3</b><span>Languages shipped · GR · EN · TR</span></div>
+        <div><b>React</b><span>TypeScript &amp; vanilla JavaScript</span></div>
+        <div><b>153k</b><span>Views in one month for a client's social media</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="work">
+    <div class="wrap">
+      <div class="head rv">
+        <div><p class="label">Selected work</p><h2>Case studies</h2></div>
+        <p>What each client needed, what I built, and the parts of the code worth talking about.</p>
+      </div>
+
+      <!-- 01 -->
+      <article class="case rv">
+        <div class="shots">
+          <img class="desk" src="img/polyteknos.webp" width="1200" height="750" alt="Polyteknos × Alpha Pizza website on desktop" loading="lazy">
+          <img class="phone" src="img/polyteknos-m.webp" width="390" height="798" alt="Polyteknos × Alpha Pizza website on a phone" loading="lazy">
+        </div>
+        <div>
+          <p class="num">01</p>
+          <h3>Polyteknos × Alpha Pizza</h3>
+          <p class="where label">Restaurants · Mytilene</p>
+          <p class="brief">A grill house and a pizzeria under one roof needed one website that gives each brand its own identity, and works for locals and for tourists from Turkey.</p>
+          <h4>What I built</h4>
+          <ul class="ticks">
+            <li>A split opening screen where visitors choose the grill or the pizzeria</li>
+            <li>A photo menu, the story of both brands, reviews, location and tap-to-call ordering</li>
+            <li>The whole site in Greek, English and Turkish</li>
+          </ul>
+          <h4>Under the hood</h4>
+          <ul class="ticks">
+            <li>No framework: one HTML file with CSS and vanilla JavaScript</li>
+            <li>A small translation system: every element marked <code>data-i18n</code> (text, <code>alt</code> and <code>title</code>) is rewritten from one dictionary, and the choice is saved in <code>localStorage</code></li>
+            <li>Menu cards read each photo's natural size and switch to a landscape, portrait or square layout, so no dish gets cropped badly</li>
+          </ul>
+          <ul class="stack"><li>HTML</li><li>CSS</li><li>JavaScript</li><li>Netlify</li></ul>
+          <div class="links"><a href="https://polyteknoslesvos.gr" target="_blank" rel="noopener">Live site ↗</a><a href="https://github.com/SkoutStudio/Polyteknos-x-Alpha-Pizza" target="_blank" rel="noopener">Code ↗</a></div>
+        </div>
+      </article>
+
+      <!-- 02 -->
+      <article class="case rv">
+        <div class="shots">
+          <img class="desk" src="img/trakelles.webp" width="1200" height="750" alt="Trakelles Hair website on desktop" loading="lazy">
+          <img class="phone" src="img/trakelles-m.webp" width="390" height="798" alt="Trakelles Hair website on a phone" loading="lazy">
+        </div>
+        <div>
+          <p class="num">02</p>
+          <h3>Trakelles Hair</h3>
+          <p class="where label">Hair salon · Lesvos · 3 locations</p>
+          <p class="brief">A salon with three shops wanted a premium site where clients find the right service and book from their phone in seconds.</p>
+          <h4>What I built</h4>
+          <ul class="ticks">
+            <li>Services for women and men, team, training, reviews and a video gallery</li>
+            <li>All three locations, and a booking dialog that lets the client call the right shop in one tap</li>
+            <li>Greek and English versions</li>
+          </ul>
+          <h4>Under the hood</h4>
+          <ul class="ticks">
+            <li>React 19 with TypeScript and Vite, split into a component per section</li>
+            <li>A typed translation dictionary for both languages; the choice is saved and also set on <code>&lt;html lang&gt;</code></li>
+            <li>Videos load only when opened in a modal, so the page stays fast on mobile data</li>
+            <li>A small Express server that serves the built single-page app</li>
+          </ul>
+          <ul class="stack"><li>React</li><li>TypeScript</li><li>Vite</li><li>Express</li><li>Netlify</li></ul>
+          <div class="links"><a href="https://trakelleshair.gr" target="_blank" rel="noopener">Live site ↗</a><a href="https://github.com/SkoutStudio/TrakellesHairFinal" target="_blank" rel="noopener">Code ↗</a></div>
+        </div>
+      </article>
+
+      <!-- 03 -->
+      <article class="case rv">
+        <div class="shots">
+          <img class="desk" src="img/kaitlyn.webp" width="1200" height="750" alt="Kaitlyn Rooms website on desktop" loading="lazy">
+          <img class="phone" src="img/kaitlyn-m.webp" width="390" height="798" alt="Kaitlyn Rooms website on a phone" loading="lazy">
+        </div>
+        <div>
+          <p class="num">03</p>
+          <h3>Kaitlyn Rooms</h3>
+          <p class="where label">Rooms to let · Skala Eresou</p>
+          <p class="brief">Four boutique rooms by the beach. The owners wanted guests to fall for each room and contact them directly, without paying booking-platform fees.</p>
+          <h4>What I built</h4>
+          <ul class="ticks">
+            <li>A page for each of the four rooms with its own photo gallery</li>
+            <li>A full-screen lightbox, amenities, location map and direct contact</li>
+            <li>Greek and English versions</li>
+          </ul>
+          <h4>Under the hood</h4>
+          <ul class="ticks">
+            <li>React with TypeScript, Vite and Tailwind CSS, with Motion for the animations</li>
+            <li>The lightbox works with the keyboard (arrows, Esc) and removes its listeners when it closes</li>
+            <li>Uploaded photos are compressed with Canvas and stored in IndexedDB, after <code>localStorage</code> ran out of space</li>
+          </ul>
+          <ul class="stack"><li>React</li><li>TypeScript</li><li>Tailwind CSS</li><li>Motion</li><li>Netlify</li></ul>
+          <div class="links"><a href="https://kaitlynrooms.gr" target="_blank" rel="noopener">Live site ↗</a><a href="https://github.com/SkoutStudio/kaitlyn-rooms" target="_blank" rel="noopener">Code ↗</a></div>
+        </div>
+      </article>
+
+      <!-- 04 -->
+      <article class="case rv">
+        <div class="shots">
+          <img class="desk" src="img/skoutstudio-plan.webp" width="1200" height="750" alt="Skout Studio website: retro desktop with the plan builder open" loading="lazy">
+          <img class="phone" src="img/skoutstudio-m.webp" width="390" height="798" alt="Skout Studio website on a phone" loading="lazy">
+        </div>
+        <div>
+          <p class="num">04</p>
+          <h3>Skout Studio</h3>
+          <p class="where label">My own site · skoutstudio.gr</p>
+          <p class="brief">The site I use to find clients. It had to look like nothing else, still load fast, and turn visitors into enquiries.</p>
+          <h4>What I built</h4>
+          <ul class="ticks">
+            <li>An isometric desk: scrolling zooms the camera into a retro computer</li>
+            <li>A desktop with draggable windows for services, packages, project previews and FAQ</li>
+            <li>A two-step plan builder that turns business type and goal into a plan, then sends it as an enquiry</li>
+          </ul>
+          <h4>Under the hood</h4>
+          <ul class="ticks">
+            <li>Vanilla JavaScript, no libraries; the desk is drawn as SVG from code with a small 3D-to-2D projection helper</li>
+            <li>Wheel, touch and keys all drive one eased progress value for the zoom</li>
+            <li>A tiny window manager: drag, stacking order, taskbar tabs, Esc to close</li>
+            <li>Forms send JSON with a 20-second <code>AbortController</code> timeout and a fallback</li>
+            <li>SEO: structured data, sitemap, cache headers and a favicon that follows light or dark mode</li>
+          </ul>
+          <ul class="stack"><li>HTML</li><li>CSS</li><li>JavaScript</li><li>SVG</li><li>Netlify</li></ul>
+          <div class="links"><a href="https://skoutstudio.gr" target="_blank" rel="noopener">Live site ↗</a><a href="https://github.com/SkoutStudio/Skout-Studio" target="_blank" rel="noopener">Code ↗</a></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="wrap two">
+      <div class="rv">
+        <p class="label">About</p>
+        <div class="head" style="margin-bottom:0"><h2>Hi, I'm Johnny.</h2></div>
+      </div>
+      <div class="about rv">
+        <p>I learn by building for real people with real deadlines: a salon, a guesthouse, two restaurants.</p>
+        <p>Each project started with a conversation about what the business needed. I designed it, wrote the code, put it live on its own domain and kept looking after it. Along the way I also shoot and edit promo videos and run social media, so I know what happens after a site goes live.</p>
+        <p>I use AI coding tools the way most teams now do. I plan the work, review and test every change, and deploy it myself.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="skills">
+    <div class="wrap two">
+      <div class="rv">
+        <p class="label">Skills</p>
+        <div class="head" style="margin-bottom:0"><h2>What I work with</h2></div>
+      </div>
+      <div class="skills rv">
+        <h3>Day to day</h3>
+        <ul><li>HTML</li><li>CSS · responsive layout</li><li>JavaScript</li><li>React</li><li>TypeScript</li><li>Vite</li><li>Tailwind CSS</li><li>Git &amp; GitHub</li><li>Netlify</li><li>SEO basics</li><li>Figma</li></ul>
+        <h3>Learning now</h3>
+        <ul class="learning"><li>Node.js &amp; Express</li><li>SQL</li><li>Testing</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="beyond">
+    <div class="wrap">
+      <div class="head rv">
+        <div><p class="label">Beyond code</p><h2>Social media &amp; video</h2></div>
+        <p>For a local hair salon I also run social media and make the reels. The results after one month:</p>
+      </div>
+      <div class="beyond rv">
+        <div><b>153,917</b><span>views, <em>+72.6%</em> in one month</span></div>
+        <div><b>11,753</b><span>viewers, <em>+102.7%</em> in one month</span></div>
+        <div><b>Reels</b><span>Promo videos and reels shot, edited and published for clients</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="contact">
+    <div class="wrap rv">
+      <div class="rule"></div>
+      <p class="label" style="margin-top:56px">Contact</p>
+      <h2>Let's build something <em>great together.</em></h2>
+      <p>Hiring a junior web developer, or have a project in mind? I'd be glad to talk.</p>
+      <div class="cta">
+        <a class="btn btn--solid" href="mailto:info@skoutstudio.gr">info@skoutstudio.gr</a>
+        <a class="btn" href="https://github.com/SkoutStudio" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn" href="https://www.instagram.com/skoutstudio/" target="_blank" rel="noopener">Instagram</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Johnny Skout · Lesvos, Greece</span>
+    <a href="/">skoutstudio.gr</a>
+  </div>
+</footer>
+
+<script>
+  document.body.classList.remove('no-js');
+  (function () {
+    var els = document.querySelectorAll('.rv');
+    if (!('IntersectionObserver' in window)) { els.forEach(function (e) { e.classList.add('in'); }); return; }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    els.forEach(function (e) { io.observe(e); });
+  })();
+</script>
+</body>
+</html>
