@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Johnny Skout — Junior Web Developer · Portfolio</title>
-  <meta name="description" content="Junior web developer in Lesvos, Greece. A flight through planets, each one a live website you can explore: client sites, an interactive studio site, a product with online orders and a 3D map in Three.js.">
+  <meta name="description" content="Junior web developer in Lesvos, Greece. A flight through planets with live websites you can explore: client sites, social media and promo videos, an interactive studio site, a product with online orders and a 3D map in Three.js.">
   <meta name="theme-color" content="#0b0a09">
   <link rel="canonical" href="https://skoutstudio.gr/portfolio/">
   <meta property="og:title" content="Johnny Skout — Junior Web Developer">
@@ -71,6 +71,36 @@
     .port.on .shade{opacity:.25}
     .port.on .pill{display:none}
     .port.on .bar{display:flex}
+    /* satellites: small round discs with a looping video, the socials planet with real numbers */
+    .sat .lens{background-position:center;cursor:pointer}
+    .sat.nolink .lens{cursor:default}
+    .sat video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s}
+    .sat.ready video{opacity:1}
+    .sat .tagl{position:absolute;left:50%;bottom:11%;transform:translateX(-50%);padding:.4em .85em;border:1px solid rgba(201,177,153,.65);border-radius:99px;background:rgba(11,10,9,.8);color:#ece8df;font:400 .72em/1 var(--mono);letter-spacing:.06em;white-space:nowrap;pointer-events:none}
+    .sat:hover .tagl{background:#ece8df;color:#0b0a09}
+    .reel{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 38%,var(--c1),#0b0a09 78%)}
+    .reel .ph{position:relative;width:54%;aspect-ratio:9/16;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.45em;border:1px solid rgba(255,255,255,.4);border-radius:1em;background:linear-gradient(160deg,var(--c1),var(--c2));color:#fff;text-align:center;overflow:hidden;box-shadow:0 .8em 1.6em rgba(0,0,0,.5)}
+    .reel .ph::after{content:"";position:absolute;inset:-50%;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.2) 50%,transparent 58%);animation:sweep 5s linear infinite}
+    @keyframes sweep{from{transform:translateX(-45%)}to{transform:translateX(45%)}}
+    .reel .prog{position:absolute;left:9%;right:9%;top:5%;height:.16em;border-radius:1em;background:rgba(255,255,255,.3);overflow:hidden}
+    .reel .prog b{display:block;height:100%;background:#fff;transform-origin:0 50%;animation:prog 7s linear infinite}
+    @keyframes prog{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+    .reel .play{position:relative;width:2.1em;height:2.1em;border-radius:50%;background:rgba(255,255,255,.92)}
+    .reel .play::after{content:"";position:absolute;left:40%;top:27%;border-left:.75em solid #0b0a09;border-top:.48em solid transparent;border-bottom:.48em solid transparent}
+    .reel .brand{padding:0 .3em;font:400 1.05em/1.05 var(--serif)}
+    .reel small{font:400 .5em/1 var(--mono);letter-spacing:.14em;opacity:.85}
+    .ins{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.28em;color:#f6efe6;text-align:center;
+      background:radial-gradient(circle at 50% 115%,#f0a35e 0,#d8547e 26%,#7a2f86 52%,#2b1440 76%,#140a1d 100%)}
+    .ins small{font:400 .62em/1.2 var(--mono);letter-spacing:.14em;opacity:.85}
+    .ins .big{font:400 3.1em/1 var(--serif);letter-spacing:.01em}
+    .ins span{font:400 .8em/1.2 var(--sans)}
+    .ins em{font-style:normal;color:#b8f0c2}
+    .ins .sep{display:block;width:38%;height:1px;margin:.35em 0;background:rgba(255,255,255,.35)}
+    .ins strong{font:400 1.6em/1 var(--serif)}
+    .ins .bars{display:flex;align-items:flex-end;gap:.22em;height:2.2em;margin-top:.4em}
+    .ins .bars i{width:.48em;height:calc(var(--h) * 100%);border-radius:.15em .15em 0 0;background:rgba(255,255,255,.85);transform-origin:50% 100%;transform:scaleY(.08);transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+    .ins.go .bars i{transform:scaleY(1)}
+    .ins-disc .shade{opacity:.6}
 
     /* loader */
     .loader{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:var(--bg);transition:opacity .9s,visibility .9s}
@@ -88,7 +118,7 @@
     .tl{bottom:0;padding:14px var(--pad);background:linear-gradient(to top,rgba(11,10,9,.85) 60%,transparent)}
     .tl .bar{position:relative;height:1px;background:var(--line);margin-bottom:10px}
     .tl .bar i{position:absolute;left:0;top:-1px;height:3px;width:0;background:var(--ink)}
-    .tl ol{display:grid;grid-template-columns:repeat(6,1fr);list-style:none}
+    .tl ol{display:grid;grid-template-columns:repeat(7,1fr);list-style:none}
     .tl a{display:block;font:400 10.5px/1.35 var(--mono);color:var(--faint);transition:color .3s}
     .tl a b{display:block;font-weight:400}
     .tl a:hover,.tl a.on{color:var(--ink)}
@@ -195,7 +225,7 @@
       <p class="lab">Junior web developer · Lesvos, Greece · <em>open to work</em></p>
       <h1>Johnny Skout</h1>
       <p class="lead">I build websites that real businesses use every day, and the occasional thing nobody asked for.</p>
-      <p class="txt">This is a walk through six live projects: websites for local businesses, then three that go further. Each one is a planet. Scroll to fly from one to the next.</p>
+      <p class="txt">This is a walk through my work: websites for local businesses, social media and promo videos, then three projects that go further. Each one is a planet. Scroll to fly from one to the next.</p>
       <h3>Day to day</h3>
       <div class="skills"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>React</span><span>TypeScript</span><span>Three.js</span><span>Vite</span><span>Tailwind</span><span>Python scripts</span><span>Git</span><span>Netlify · Cloudflare</span></div>
       <h3>Learning now</h3>
@@ -237,11 +267,27 @@
   </section>
 
   <!-- 02 -->
-  <section class="sec right" id="skout" data-i="2">
+  <section class="sec right" id="socials" data-i="2">
+    <div class="card">
+      <span class="tag">Beyond code · social media &amp; video</span>
+      <p class="lab">02 · Social media management · promo videos</p>
+      <h2>Socials &amp; video</h2>
+      <p class="lead">I also run social media for local businesses and make their promo videos.</p>
+      <p class="txt">I plan, film and edit short vertical videos, write the captions and keep a steady posting schedule, so a small business shows up every week without thinking about it.</p>
+      <ul class="facts" style="margin-top:12px"><li><b>153k</b>views in one month for a hair salon's account (+72.6%)</li><li><b>11.7k</b>viewers in the same month (+102.7%)</li></ul>
+      <h3>What I do</h3>
+      <ul class="ticks"><li>Promo videos and reels: idea, filming, editing, music and captions</li><li>A monthly content plan and posting schedule</li><li>Stories, captions and profile set-up</li><li>A monthly look at the numbers to keep what works</li></ul>
+      <p class="hint">Recent videos for Doukas Print, Woodenbear and a hair salon orbit this planet.</p>
+      <div class="links"><a href="https://www.instagram.com/skoutstudio/" target="_blank" rel="noopener">Instagram ↗</a></div>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section class="sec" id="skout" data-i="3">
     <div class="card">
       <img class="fb" src="img/skoutstudio-poster.webp" width="960" height="600" alt="Skout Studio website" loading="lazy">
       <span class="tag">Standout · interactive</span>
-      <p class="lab">02 · My studio site · skoutstudio.gr</p>
+      <p class="lab">03 · My studio site · skoutstudio.gr</p>
       <h2>Skout Studio</h2>
       <p class="lead">A desk you scroll into.</p>
       <div class="why"><b>Why it stands out</b>No template and no libraries: the scene, the zoom and the little operating system are written from scratch.</div>
@@ -252,12 +298,12 @@
     </div>
   </section>
 
-  <!-- 03 -->
-  <section class="sec" id="song" data-i="3">
+  <!-- 04 -->
+  <section class="sec right" id="song" data-i="4">
     <div class="card">
       <img class="fb" src="img/savethesong.webp" width="1200" height="750" alt="Save the Song landing page" loading="lazy">
       <span class="tag">Standout · product</span>
-      <p class="lab">03 · My own product · savethesong.com</p>
+      <p class="lab">04 · My own product · savethesong.com</p>
       <h2>Save the Song</h2>
       <p class="lead">A save-the-date that opens like a music player.</p>
       <div class="why"><b>Why it stands out</b>A whole product, not just a page: orders, payments, automatic page generation and delivery, each couple on their own subdomain.</div>
@@ -268,12 +314,12 @@
     </div>
   </section>
 
-  <!-- 04 -->
-  <section class="sec right" id="presidential" data-i="4">
+  <!-- 05 -->
+  <section class="sec" id="presidential" data-i="5">
     <div class="card">
       <img class="fb" src="img/presidential-poster.webp" width="960" height="600" alt="Presidential Group website" loading="lazy">
       <span class="tag">Standout · latest · in progress</span>
-      <p class="lab">04 · Holiday rentals · Lemnos &amp; Lesvos</p>
+      <p class="lab">05 · Holiday rentals · Lemnos &amp; Lesvos</p>
       <h2>Presidential Group</h2>
       <p class="lead">Four residences on two islands, one site that sells the place first.</p>
       <div class="why"><b>Why it stands out</b>A real-time 3D map in the browser, and a build system that generates every page in two languages, ready for search engines.</div>
@@ -284,14 +330,13 @@
     </div>
   </section>
 
-  <!-- 05 -->
-  <section class="sec short" id="contact" data-i="5">
+  <!-- 06 -->
+  <section class="sec short right" id="contact" data-i="6">
     <div class="card">
-      <p class="lab">05 · Contact</p>
+      <p class="lab">06 · Contact</p>
       <h2>Let's build something great together.</h2>
       <p class="txt">Hiring a junior web developer, or have a project in mind? I'd be glad to talk.</p>
       <p class="txt">Background: three years in electronics manufacturing (PCB assembly, ISO quality), trained as a software technician. I use AI coding tools the way most teams now do: I plan the work, review and test every change, and deploy it myself.</p>
-      <ul class="facts" style="margin-top:12px"><li><b>153k</b>views in one month for a salon's social media</li></ul>
       <div class="cta"><a class="btn solid" href="mailto:info@skoutstudio.gr">info@skoutstudio.gr</a><a class="btn" href="https://github.com/SkoutStudio" target="_blank" rel="noopener">GitHub</a><a class="btn" href="https://www.instagram.com/skoutstudio/" target="_blank" rel="noopener">Instagram</a></div>
     </div>
   </section>
@@ -302,10 +347,11 @@
   <ol id="tl">
     <li><a href="#intro"><b>00</b><span>Intro</span></a></li>
     <li><a href="#clients"><b>01</b><span>Client sites ×3</span></a></li>
-    <li><a href="#skout"><b>02</b><span>Skout Studio</span></a></li>
-    <li><a href="#song"><b>03</b><span>Save the Song</span></a></li>
-    <li><a href="#presidential"><b>04</b><span>Presidential</span></a></li>
-    <li><a href="#contact"><b>05</b><span>Contact</span></a></li>
+    <li><a href="#socials"><b>02</b><span>Socials &amp; video</span></a></li>
+    <li><a href="#skout"><b>03</b><span>Skout Studio</span></a></li>
+    <li><a href="#song"><b>04</b><span>Save the Song</span></a></li>
+    <li><a href="#presidential"><b>05</b><span>Presidential</span></a></li>
+    <li><a href="#contact"><b>06</b><span>Contact</span></a></li>
   </ol>
 </footer>
 
@@ -458,11 +504,11 @@ function start() {
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
     return new THREE.Points(geo, new THREE.PointsMaterial({ size, map: starTex, vertexColors: !color, color: color || 0xffffff, transparent: true, opacity, depthWrite: false, fog: false, blending: THREE.AdditiveBlending }));
   }
-  const stars = points(small ? 2600 : 5200, v => { v.randomDirection().multiplyScalar(220 + Math.random() * 200); v.z -= 115; }, 1.5, .95);
+  const stars = points(small ? 2600 : 5200, v => { v.randomDirection().multiplyScalar(230 + Math.random() * 200); v.z -= 140; }, 1.5, .95);
   scene.add(stars);
-  const dust = points(small ? 900 : 1800, v => v.set((Math.random() - .5) * 60, (Math.random() - .5) * 30, 25 - Math.random() * 280), .12, .6, 0xd9c4a6);
+  const dust = points(small ? 900 : 1800, v => v.set((Math.random() - .5) * 60, (Math.random() - .5) * 30, 25 - Math.random() * 330), .12, .6, 0xd9c4a6);
   scene.add(dust);
-  [[-90, 30, -130, 240, 0x3b2f6b, .22], [100, -20, -60, 200, 0x6b5638, .16], [0, 20, -330, 300, 0x8a6a3a, .28], [-70, -40, -230, 220, 0x1d3466, .22], [80, 40, -200, 180, 0x4a2a3a, .16]]
+  [[-90, 30, -130, 240, 0x3b2f6b, .22], [100, -20, -60, 200, 0x6b5638, .16], [0, 20, -380, 300, 0x8a6a3a, .28], [70, -30, -290, 220, 0x5a2a4a, .18], [-70, -40, -230, 220, 0x1d3466, .22], [80, 40, -200, 180, 0x4a2a3a, .16]]
     .forEach(([x, y, z, s, c, o]) => { const n = glow(c, s, o); n.position.set(x, y, z); scene.add(n); });
 
   // ---------- shared bits ----------
@@ -478,7 +524,6 @@ function start() {
     polyteknos: { title: 'Polyteknos × Alpha Pizza', url: 'https://polyteknoslesvos.gr', shot: 'img/polyteknos.webp', shotM: 'img/polyteknos-m.webp', color: 0xff8a50 },
     skout: { title: 'Skout Studio', url: 'https://skoutstudio.gr', shot: 'img/skoutstudio-poster.webp', shotM: 'img/skoutstudio-m.webp', color: 0xf4ecdc },
     song: { title: 'Save the Song', url: 'https://savethesong.com', shot: 'img/savethesong.webp', shotM: 'img/savethesong-m.webp', color: 0x6f8cff },
-    sample: { title: 'Save the Song sample', url: 'https://emma-james.savethesong.com', shot: 'img/savethesong-m.webp', shotM: 'img/savethesong-m.webp', color: 0xb08cff, phone: true },
     pres: { title: 'Presidential Group', url: 'https://skoutstudio.github.io/Presidential-Group/en/', shot: 'img/presidential-poster.webp', shotM: 'img/presidential-m.webp', color: 0x5fd0e0 },
   };
   // atmosphere: a thin bright limb that fades outwards (the disc itself covers the inside)
@@ -486,26 +531,32 @@ function start() {
     const r = g.createRadialGradient(128, 128, 0, 128, 128, 128);
     [[0, 0], [.74, 0], [.765, .95], [.8, .5], [.88, .16], [1, 0]].forEach(([o, a]) => r.addColorStop(o, `rgba(255,255,255,${a})`));
     g.fillStyle = r; g.fillRect(0, 0, 256, 256); return new THREE.CanvasTexture(c); })();
+  // atmosphere limb + soft glow behind a round disc
+  function halo(color, R) {
+    const g = new THREE.Group();
+    const atmo = new THREE.Sprite(new THREE.SpriteMaterial({ map: atmoTex, color, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+    atmo.scale.setScalar(2 * R / .765); g.add(atmo);
+    const gl = glow(color, R * 3.4, .2); gl.position.z = -.2; g.add(gl);
+    billboards.push(g); return g;
+  }
+  const atmoVars = (el, color) => { const rgb = [16, 8, 0].map(b => (color >> b) & 255).join(','); el.style.setProperty('--atmo1', `rgba(${rgb},.85)`); el.style.setProperty('--atmo2', `rgba(${rgb},.22)`); };
   const extras = [];   // CSS rings, moons and stars: they sort in depth with the live discs
   function cssThing(cls, px, worldSize, style = '') {
     const el = document.createElement('div'); el.className = cls; el.style.cssText = `width:${px}px;height:${px}px;${style}`;
     const obj = new CSS3DObject(el); obj.scale.setScalar(worldSize * K / px); cssScene.add(obj); return obj;
   }
   function porthole(key, R, station, opts = {}) {
-    const d = SITES[key], w = d.phone || isMobileLayout ? 480 : 1100;
+    // a square viewport suits a round window: the sites switch to their centred, narrow layout
+    const d = SITES[key], w = isMobileLayout ? 480 : 600;
     const el = document.createElement('div');
-    el.className = 'port'; el.style.width = el.style.height = w + 'px'; { const rgb = [16, 8, 0].map(b => (d.color >> b) & 255).join(','); el.style.setProperty('--atmo1', `rgba(${rgb},.85)`); el.style.setProperty('--atmo2', `rgba(${rgb},.22)`); }
-    el.style.fontSize = (w > 900 ? 26 : 17) + 'px';
-    el.innerHTML = `<div class="lens" style="background-image:url(${d.phone || isMobileLayout ? d.shotM : d.shot})"><iframe title="${d.title}, live site" tabindex="-1" allow="autoplay; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    el.className = 'port'; el.style.width = el.style.height = w + 'px'; atmoVars(el, d.color);
+    el.style.fontSize = (w > 500 ? 15 : 17) + 'px';
+    el.innerHTML = `<div class="lens" style="background-image:url(img/s-${key}-${w}.webp)"><iframe title="${d.title}, live site" tabindex="-1" allow="autoplay; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>
       <div class="shade"></div>
       <div class="pill"><i></i>LIVE · ${touch ? 'tap' : 'click'} to explore</div>
       <div class="bar"><button type="button" class="x">× Close</button><a href="${d.url}" target="_blank" rel="noopener">Open ↗</a></div></div>`;
     const obj = new CSS3DObject(el); obj.scale.setScalar(2 * R * K / w); cssScene.add(obj);
-    const g = new THREE.Group();
-    const atmo = new THREE.Sprite(new THREE.SpriteMaterial({ map: atmoTex, color: d.color, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
-    atmo.scale.setScalar(2 * R / .765); g.add(atmo);
-    const gl = glow(d.color, R * 3.4, .2); gl.position.z = -.2; g.add(gl);
-    billboards.push(g);
+    const g = halo(d.color, R);
     const p = { el, obj, g, d, station, R, loaded: false, wp: new THREE.Vector3() };
     if (opts.ring) extras.push({ p, kind: 'ring', obj: cssThing('pring', 1000, R * 4.6), tilt: new THREE.Quaternion().setFromEuler(new THREE.Euler(-1.22, 0, .28)) });
     (opts.moons || []).forEach(m => extras.push({ p, kind: 'moon', ...m,
@@ -536,10 +587,42 @@ function start() {
   }
   addEventListener('keydown', e => { if (e.key === 'Escape') setActive(null); });
 
+  // satellites and the socials planet: round discs that sort in depth with the live windows
+  const sats = [];
+  function disc(html, R, station, color, o = {}) {
+    const w = o.w || 300, el = document.createElement('div');
+    el.className = 'port sat' + (o.url ? '' : ' nolink') + (o.cls ? ' ' + o.cls : ''); el.style.width = el.style.height = w + 'px'; el.style.fontSize = (o.fs || 20) + 'px'; atmoVars(el, color);
+    el.innerHTML = `<div class="lens"${o.bg ? ` style="background-image:url(${o.bg})"` : ''}>${html}<div class="shade"></div>${o.label ? `<span class="tagl">${o.label}</span>` : ''}</div>`;
+    const obj = new CSS3DObject(el); obj.scale.setScalar(2 * R * K / w); cssScene.add(obj);
+    const g = halo(color, R), video = el.querySelector('video');
+    if (video) { video.muted = true; video.addEventListener('playing', () => el.classList.add('ready')); }
+    if (o.url) el.addEventListener('click', e => { e.stopPropagation(); window.open(o.url, '_blank', 'noopener'); });
+    sats.push({ el, obj, g, R, station, video, on: false, wp: new THREE.Vector3() });
+    return g;
+  }
+  const videoTag = base => `<video muted loop playsinline preload="none"><source data-src="${base}.webm" type="video/webm"><source data-src="${base}.mp4" type="video/mp4"></video>`;
+  // clips from the videos I make for clients; a reel cover stands in until a clip is added
+  const CLIPS = [
+    { brand: 'Doukas Print', what: 'PROMO VIDEO', c1: '#3a5a8c', c2: '#0f1f3a', color: 0x6f95d8, src: null },
+    { brand: 'Woodenbear', what: 'PRODUCT REEL', c1: '#8a5a32', c2: '#2a170b', color: 0xd29a62, src: null },
+    { brand: 'Hair salon', what: 'REEL', c1: '#a8506c', c2: '#2e0f1c', color: 0xe58aa8, src: null },
+  ];
+  const reelCover = c => `<div class="reel" style="--c1:${c.c1};--c2:${c.c2}"><div class="ph"><i class="prog"><b></b></i><span class="play"></span><b class="brand">${c.brand}</b><small>${c.what}</small></div></div>`;
+  const insightFace = `<div class="ins"><small>ONE MONTH · HAIR SALON</small><b class="big" data-to="153917">153,917</b><span>views <em>▲ 72.6%</em></span><i class="sep"></i><span><strong data-to="11753">11,753</strong> viewers <em>▲ 102.7%</em></span><div class="bars">${[.22, .3, .26, .38, .34, .48, .44, .58, .62, .74, .86, 1].map((h, n) => `<i style="--h:${h};transition-delay:${n * 60}ms"></i>`).join('')}</div></div>`;
+  let insight = null;
+  function countUp(el) {
+    el.classList.remove('go'); void el.offsetWidth; el.classList.add('go');
+    el.querySelectorAll('[data-to]').forEach(n => {
+      const to = +n.dataset.to, t0 = performance.now();
+      const step = now => { const k = Math.min(1, (now - t0) / 1600); n.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))).toLocaleString('en-US'); if (k < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    });
+  }
+
   // small round previews that orbit the sun at the end
   function thumb(key, r) {
-    const d = SITES[key], t = texLoader.load(d.shot);
-    t.colorSpace = THREE.SRGBColorSpace; t.repeat.set(.625, 1); t.offset.set(.1875, 0);
+    const d = SITES[key], t = texLoader.load(`img/c-${key}.webp`);
+    t.colorSpace = THREE.SRGBColorSpace;
     const g = new THREE.Group();
     const face = new THREE.Mesh(new THREE.CircleGeometry(r, 72), new THREE.MeshBasicMaterial({ map: t, toneMapped: false })); g.add(face);
     g.add(new THREE.Mesh(new THREE.TorusGeometry(r, r * .035, 8, 120), metal));
@@ -552,10 +635,11 @@ function start() {
   const ST = [
     { side: 'left', name: 'JOHNNY SKOUT', kind: 'intro', pos: [0, 0, 0], D: 13 },
     { side: 'left', name: 'CLIENT SITES', kind: 'trio', pos: [-18, 5, -48], D: 16 },
-    { side: 'right', name: 'SKOUT', kind: 'single', pos: [16, -3, -96], D: 12.5, k: 'skout' },
-    { side: 'left', name: 'SAVE THE SONG', kind: 'single', pos: [-16, 4, -144], D: 12.5, k: 'song', moon: 'sample' },
-    { side: 'right', name: 'PRESIDENTIAL', kind: 'single', pos: [16, -2, -192], D: 12.5, k: 'pres' },
-    { side: 'left', name: "LET'S TALK", kind: 'sun', pos: [0, 3, -244], D: 15 },
+    { side: 'right', name: 'SOCIALS & VIDEO', kind: 'social', pos: [16, -2, -96], D: 15 },
+    { side: 'left', name: 'SKOUT', kind: 'single', pos: [-16, -3, -144], D: 12.5, k: 'skout' },
+    { side: 'right', name: 'SAVE THE SONG', kind: 'single', pos: [16, 4, -192], D: 12.5, k: 'song' },
+    { side: 'left', name: 'PRESIDENTIAL', kind: 'single', pos: [-16, -2, -240], D: 12.5, k: 'pres', sat: 'map' },
+    { side: 'right', name: "LET'S TALK", kind: 'sun', pos: [0, 3, -292], D: 15 },
   ];
   const spinners = [], orbits = [], floats = [], sys = [];
   const stations = ST.map((s, i) => {
@@ -584,12 +668,27 @@ function start() {
       });
       Object.assign(st, { nameY: -4.9, nameZ: 1.2, nameW: 5.6 });
     }
+    if (s.kind === 'social') {
+      // the socials planet shows real numbers; three video satellites orbit it on a tilted path
+      const Ro = isMobileLayout ? 2.5 : 3.7, tiltX = isMobileLayout ? .55 : .62, C = new THREE.Vector3(0, .5, -.6);
+      const plane = new THREE.Quaternion().setFromEuler(new THREE.Euler(tiltX, 0, -.08));
+      const path = []; for (let a = 0; a <= 128; a++) path.push(new THREE.Vector3(Math.cos(a / 64 * Math.PI) * Ro, 0, Math.sin(a / 64 * Math.PI) * Ro).applyQuaternion(plane).add(C));
+      g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(path), new THREE.LineBasicMaterial({ color: 0xd9a0b8, transparent: true, opacity: .26, fog: false })));
+      const core = disc(insightFace, isMobileLayout ? 1.5 : 2, i, 0xd8547e, { w: 500, fs: 24, cls: 'ins-disc' }); core.position.copy(C); g.add(core);
+      insight = sats[sats.length - 1].el.querySelector('.ins');
+      CLIPS.forEach((c, n) => {
+        const h = disc(c.src ? videoTag(c.src) : reelCover(c), isMobileLayout ? .8 : 1.1, i, c.color, { w: 300, fs: 20 }); g.add(h);
+        sys.push({ o: h, base: Math.PI / 2 + n * Math.PI * 2 / 3, Ro, plane, C, per: 60 });
+      });
+      Object.assign(st, { nameY: isMobileLayout ? -2.75 : -3.9, nameZ: 1.2, nameW: 5.8 });
+    }
     if (s.kind === 'single') {
-      const MOONS = { skout: [{ r: .32, dist: 3.7, speed: .18, tilt: .35, color: '#d8d0c0' }], pres: [{ r: .38, dist: 3.9, speed: .15, tilt: -.3, color: '#c8b48a' }], song: [] };
+      const MOONS = { skout: [{ r: .32, dist: 3.7, speed: .18, tilt: .35, color: '#d8d0c0' }], pres: [], song: [] };
       const ph = porthole(s.k, 2.8, i, { moons: MOONS[s.k] }); ph.position.set(0, .6, 0); g.add(ph); floats.push({ o: ph, y: .6, x: 0, ph: i });
-      if (s.moon) {
-        const m = porthole(s.moon, 1.05, i); g.add(m);
-        orbits.push({ holder: m, base: -.55, dir, R: 3.75, ry: 2.6, cy: .6, z: 1.2, drift: .45, speed: .22 });
+      if (s.sat === 'map') {
+        // a small planet that plays the 3D map of Lemnos and Lesvos from the live site
+        const m = disc(videoTag('img/presmap'), isMobileLayout ? .9 : 1.1, i, 0x5fd0e0, { w: 320, fs: 22, bg: 'img/presmap.webp', url: SITES.pres.url, label: '3D MAP ↗' }); g.add(m);
+        orbits.push({ holder: m, base: isMobileLayout ? .7 : -.55, dir, R: isMobileLayout ? 3 : 3.8, ry: 2.6, cy: .6, z: 1.2, drift: .45, speed: .2 });
       }
       Object.assign(st, { nameY: -3.15, nameZ: .9, nameW: 4.8 });
     }
@@ -625,14 +724,15 @@ function start() {
     const aspect = Math.min(2, innerWidth / innerHeight), tan = Math.tan(THREE.MathUtils.degToRad(21));
     const P = [], L = [];
     // phones: aim straight at the planet and shift the lens up instead of tilting the camera, so circles stay round
-    const M = { single: [1.42, .17, -.1], trio: [1.95, .25, -1.3], intro: [1.5, .22, .6], sun: [1.5, .24, .5] };
+    const M = { single: [1.42, .17, -.1], trio: [1.95, .25, -1.3], social: [1.35, .27, -.4], intro: [1.5, .22, .6], sun: [1.5, .24, .5] };
+    const DY = { trio: [0, -.7], social: [.5, -.35] };
     lens = [];
     stations.forEach(({ s }) => {
       const m = M[s.kind], D = s.D * (mobile ? m[0] : 1);
       const shift = mobile ? 0 : .36 * D * tan * aspect * (s.side === 'left' ? -1 : 1);
-      const [x, y, z] = s.pos;
-      P.push(new THREE.Vector3(x + shift, y + (mobile ? m[2] + .5 : s.kind === 'trio' ? 0 : .9), z + D));
-      L.push(new THREE.Vector3(x + shift, y + (mobile ? m[2] : s.kind === 'trio' ? -.7 : .2), z));
+      const [x, y, z] = s.pos, dy = DY[s.kind] || [.9, .2];
+      P.push(new THREE.Vector3(x + shift, y + (mobile ? m[2] + .5 : dy[0]), z + D));
+      L.push(new THREE.Vector3(x + shift, y + (mobile ? m[2] : dy[1]), z));
       lens.push(mobile ? m[1] : 0);
     });
     posCurve = new THREE.CatmullRomCurve3(P, false, 'centripetal');
@@ -655,14 +755,41 @@ function start() {
     if (y <= centers[0]) return 0;
     for (let i = 0; i < N - 1; i++) if (y < centers[i + 1]) {
       const u = (y - centers[i]) / (centers[i + 1] - centers[i]);
-      return i + u - .6 * Math.sin(2 * Math.PI * u) / (2 * Math.PI);
+      return i + u - .5 * Math.sin(2 * Math.PI * u) / (2 * Math.PI);
     }
     return N - 1;
   }
-  // chapter links glide to the planet instead of jumping
+  // ---------- smooth scrolling ----------
+  // the mouse wheel glides the page instead of jumping in steps; chapter links fly with an eased tween; touch keeps native scrolling
+  let gy = null, sy = 0, tw = null, setY = -1;
+  const maxScroll = () => document.documentElement.scrollHeight - innerHeight;
+  const jump = y => { setY = Math.round(y); scrollTo(0, y); };
+  if (!reduce) addEventListener('wheel', e => {
+    if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    const c = e.target.closest ? e.target.closest('.card') : null;   // let a long card scroll on its own first
+    if (c && c.scrollHeight > c.clientHeight + 1 && (e.deltaY > 0 ? c.scrollTop + c.clientHeight < c.scrollHeight - 1 : c.scrollTop > 0)) return;
+    e.preventDefault(); tw = null;
+    if (gy === null) gy = sy = scrollY;
+    gy = clamp(gy + e.deltaY * (e.deltaMode === 1 ? 36 : e.deltaMode === 2 ? innerHeight : 1), 0, maxScroll());
+  }, { passive: false });
+  function flyTo(y) {
+    if (reduce) { scrollTo(0, y); return; }
+    gy = null; tw = { from: scrollY, to: y, t0: performance.now(), dur: Math.min(2600, 900 + Math.abs(y - scrollY) * .22) };
+  }
+  function glide(dt) {
+    if (gy === null && !tw) return;
+    if (setY >= 0 && Math.abs(scrollY - setY) > 3) { gy = null; tw = null; setY = -1; return; }   // keys, scrollbar or touch took over
+    if (tw) {
+      const k = Math.min(1, (performance.now() - tw.t0) / tw.dur), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+      jump(tw.from + (tw.to - tw.from) * e); if (k >= 1) { tw = null; setY = -1; } return;
+    }
+    sy += (gy - sy) * (1 - Math.exp(-dt * 7));
+    if (Math.abs(gy - sy) < .5) { sy = gy; gy = null; }
+    jump(sy); if (gy === null) setY = -1;
+  }
   document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
     const k = sections.findIndex(s => '#' + s.id === a.getAttribute('href'));
-    if (k < 0) return; e.preventDefault(); scrollTo({ top: centers[k], behavior: reduce ? 'auto' : 'smooth' });
+    if (k < 0) return; e.preventDefault(); flyTo(centers[k]);
   }));
 
   // ---------- pointer ----------
@@ -680,7 +807,7 @@ function start() {
   function ui(s) {
     const idx = Math.round(s), vis = Math.abs(s - idx) < .3 ? idx : -1;
     if (idx !== active) { active = idx; links.forEach((a, k) => a.classList.toggle('on', k === idx)); }
-    if (vis !== shown) { shown = vis; sections.forEach((sec, k) => sec.classList.toggle('on', k === vis)); }
+    if (vis !== shown) { shown = vis; sections.forEach((sec, k) => sec.classList.toggle('on', k === vis)); if (insight && ST[vis] && ST[vis].kind === 'social') countUp(insight); }
     bar.style.width = (s / (N - 1) * 100).toFixed(2) + '%';
   }
 
@@ -693,6 +820,7 @@ function start() {
     requestAnimationFrame(frame);
     if (!visible) return;
     const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
+    glide(dt);
     const target = progress();
     sNow += (target - sNow) * (reduce ? 1 : 1 - Math.exp(-dt * 4.5));
     const u = clamp(sNow / (N - 1));
@@ -715,7 +843,7 @@ function start() {
       dust.rotation.y = Math.sin(t * .03) * .02;
     }
     if (!(activePort && sys.some(q => q.port === activePort))) sysT += reduce ? 0 : dt;
-    sys.forEach(q => { const a = q.base + sysT * Math.PI * 2 / 80; q.o.position.set(Math.cos(a) * q.Ro, 0, Math.sin(a) * q.Ro).applyQuaternion(q.plane).add(q.C); });
+    sys.forEach(q => { const a = q.base + sysT * Math.PI * 2 / (q.per || 80); q.o.position.set(Math.cos(a) * q.Ro, 0, Math.sin(a) * q.Ro).applyQuaternion(q.plane).add(q.C); });
     orbits.forEach(o => {
       const tt = reduce ? 0 : t;
       if (o.ring) { const a = o.base + tt * o.spin; o.holder.position.set(Math.sin(a) * o.R, 0, Math.cos(a) * o.R); }
@@ -732,8 +860,21 @@ function start() {
       else if (p.loaded && d > 1.6) unload(p);
       p.g.getWorldPosition(p.obj.position); p.g.getWorldQuaternion(p.obj.quaternion);
       p.wp.copy(p.obj.position).applyMatrix4(camera.matrixWorldInverse); p.obj.position.multiplyScalar(K);
-      p.obj.visible = p.wp.z < -p.R && p.wp.z > -90;
+      p.obj.visible = p.wp.z < -p.R && p.wp.z > -150;
       if (p === activePort && d > .35) setActive(null);
+    });
+    sats.forEach(q => {
+      const d = Math.abs(sNow - q.station);
+      if (q.video && !reduce) {
+        if (!q.on && d < .7) {
+          q.on = true;
+          if (!q.video.dataset.go) { q.video.dataset.go = 1; q.video.querySelectorAll('source').forEach(x => { x.src = x.dataset.src; }); q.video.load(); }
+          q.video.play().catch(() => {});
+        } else if (q.on && d > 1.2) { q.on = false; q.video.pause(); }
+      }
+      q.g.getWorldPosition(q.obj.position); q.g.getWorldQuaternion(q.obj.quaternion);
+      q.wp.copy(q.obj.position).applyMatrix4(camera.matrixWorldInverse); q.obj.position.multiplyScalar(K);
+      q.obj.visible = q.wp.z < -q.R && q.wp.z > -150;
     });
     extras.forEach(x => {
       if (x.kind === 'star') { x.obj.position.copy(x.at).multiplyScalar(K); x.obj.quaternion.copy(camera.quaternion); x.obj.visible = Math.abs(sNow - x.station) < 1.2; return; }
