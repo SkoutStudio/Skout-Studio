@@ -51,9 +51,14 @@
     .lens{position:absolute;inset:0;border-radius:50%;clip-path:circle(49.6%);overflow:hidden;background:#0b0a09 center top/cover no-repeat;pointer-events:auto;cursor:pointer}
     .port iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;pointer-events:none;opacity:0;transition:opacity .9s}
     .port.ready iframe{opacity:1}
+    /* lit from the upper left like the rest of the scene: highlight, night side, coloured limb */
     .port .shade{position:absolute;inset:0;border-radius:50%;pointer-events:none;transition:opacity .5s;
-      background:radial-gradient(circle at 33% 26%,rgba(255,255,255,.2),rgba(255,255,255,0) 30%),radial-gradient(circle at 50% 50%,rgba(0,0,0,0) 50%,rgba(0,0,0,.62) 100%);
-      box-shadow:inset 0 0 3em 1em rgba(0,0,0,.5)}
+      background:radial-gradient(closest-side,transparent 78%,var(--atmo2) 92%,var(--atmo1) 100%),
+        radial-gradient(circle at 30% 25%,rgba(255,255,255,.26),rgba(255,255,255,0) 26%),
+        radial-gradient(circle at 34% 30%,rgba(0,0,0,0) 34%,rgba(0,0,0,.3) 56%,rgba(0,0,0,.78) 80%,rgba(0,0,0,.92) 100%)}
+    .pring,.pmoon,.pstar{pointer-events:none!important;border-radius:50%}
+    .pring{background:radial-gradient(closest-side,transparent 47%,rgba(236,212,166,.5) 49%,rgba(200,168,118,.18) 55%,rgba(244,224,186,.62) 60%,rgba(236,212,166,.12) 68%,rgba(220,190,140,.42) 74%,rgba(220,190,140,.08) 86%,transparent 90%)}
+    .pstar{background:radial-gradient(closest-side,#fff 0,#fff3d6 22%,rgba(255,206,130,.55) 42%,rgba(255,180,90,0) 100%)}
     .port .pill{position:absolute;left:50%;bottom:8%;transform:translateX(-50%);display:flex;align-items:center;gap:.6em;padding:.7em 1.2em;border:1px solid rgba(201,177,153,.65);border-radius:99px;background:rgba(11,10,9,.8);color:#ece8df;font:400 1em/1 var(--mono);white-space:nowrap;pointer-events:none;transition:background .3s}
     .port:hover .pill{background:rgba(236,232,223,.95);color:#0b0a09}
     .port .pill i{width:.55em;height:.55em;border-radius:50%;background:#e5484d;box-shadow:0 0 .6em #e5484d;animation:blink 1.6s infinite}
@@ -461,7 +466,7 @@ function start() {
     .forEach(([x, y, z, s, c, o]) => { const n = glow(c, s, o); n.position.set(x, y, z); scene.add(n); });
 
   // ---------- shared bits ----------
-  const clickables = [], billboards = [], ports = [];
+  const clickables = [], billboards = [], ports = [], Z_AXIS = new THREE.Vector3(0, 0, 1);
   const metal = new THREE.MeshStandardMaterial({ color: 0xece6da, metalness: .92, roughness: .24, envMapIntensity: 1.1 });
   const touch = matchMedia('(hover: none)').matches;
   const isMobileLayout = innerWidth / innerHeight < .85 || innerWidth < 700;
@@ -476,10 +481,20 @@ function start() {
     sample: { title: 'Save the Song sample', url: 'https://emma-james.savethesong.com', shot: 'img/savethesong-m.webp', shotM: 'img/savethesong-m.webp', color: 0xb08cff, phone: true },
     pres: { title: 'Presidential Group', url: 'https://skoutstudio.github.io/Presidential-Group/en/', shot: 'img/presidential-poster.webp', shotM: 'img/presidential-m.webp', color: 0x5fd0e0 },
   };
-  function porthole(key, R, station) {
+  // atmosphere: a thin bright limb that fades outwards (the disc itself covers the inside)
+  const atmoTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+    const r = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+    [[0, 0], [.74, 0], [.765, .95], [.8, .5], [.88, .16], [1, 0]].forEach(([o, a]) => r.addColorStop(o, `rgba(255,255,255,${a})`));
+    g.fillStyle = r; g.fillRect(0, 0, 256, 256); return new THREE.CanvasTexture(c); })();
+  const extras = [];   // CSS rings, moons and stars: they sort in depth with the live discs
+  function cssThing(cls, px, worldSize, style = '') {
+    const el = document.createElement('div'); el.className = cls; el.style.cssText = `width:${px}px;height:${px}px;${style}`;
+    const obj = new CSS3DObject(el); obj.scale.setScalar(worldSize * K / px); cssScene.add(obj); return obj;
+  }
+  function porthole(key, R, station, opts = {}) {
     const d = SITES[key], w = d.phone || isMobileLayout ? 480 : 1100;
     const el = document.createElement('div');
-    el.className = 'port'; el.style.width = el.style.height = w + 'px';
+    el.className = 'port'; el.style.width = el.style.height = w + 'px'; { const rgb = [16, 8, 0].map(b => (d.color >> b) & 255).join(','); el.style.setProperty('--atmo1', `rgba(${rgb},.85)`); el.style.setProperty('--atmo2', `rgba(${rgb},.22)`); }
     el.style.fontSize = (w > 900 ? 26 : 17) + 'px';
     el.innerHTML = `<div class="lens" style="background-image:url(${d.phone || isMobileLayout ? d.shotM : d.shot})"><iframe title="${d.title}, live site" tabindex="-1" allow="autoplay; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>
       <div class="shade"></div>
@@ -487,13 +502,14 @@ function start() {
       <div class="bar"><button type="button" class="x">× Close</button><a href="${d.url}" target="_blank" rel="noopener">Open ↗</a></div></div>`;
     const obj = new CSS3DObject(el); obj.scale.setScalar(2 * R * K / w); cssScene.add(obj);
     const g = new THREE.Group();
-    const bez = new THREE.Mesh(new THREE.TorusGeometry(R, R * .022, 12, 160), metal); g.add(bez);
-    const line = new THREE.Mesh(new THREE.TorusGeometry(R * 1.1, .006, 6, 160), new THREE.MeshBasicMaterial({ color: d.color, transparent: true, opacity: .5 })); g.add(line);
-    const halo = points(Math.round(R * 110), v => { const a = Math.random() * Math.PI * 2, r = R * (1.14 + Math.random() * Math.random() * .5); v.set(Math.cos(a) * r, Math.sin(a) * r, (Math.random() - .5) * .1); }, .05, .8, d.color);
-    g.add(halo);
-    const gl = glow(d.color, R * 3.6, .3); gl.position.z = -.2; g.add(gl);
+    const atmo = new THREE.Sprite(new THREE.SpriteMaterial({ map: atmoTex, color: d.color, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+    atmo.scale.setScalar(2 * R / .765); g.add(atmo);
+    const gl = glow(d.color, R * 3.4, .2); gl.position.z = -.2; g.add(gl);
     billboards.push(g);
-    const p = { el, obj, g, d, station, R, halo, loaded: false, wp: new THREE.Vector3() };
+    const p = { el, obj, g, d, station, R, loaded: false, wp: new THREE.Vector3() };
+    if (opts.ring) extras.push({ p, kind: 'ring', obj: cssThing('pring', 1000, R * 4.6), tilt: new THREE.Quaternion().setFromEuler(new THREE.Euler(-1.22, 0, .28)) });
+    (opts.moons || []).forEach(m => extras.push({ p, kind: 'moon', ...m,
+      obj: cssThing('pmoon', 200, m.r * 2, `background:radial-gradient(circle at 32% 28%,#fff8 0,${m.color} 30%,#0b0a09 78%)`) }));
     el.addEventListener('click', e => {
       if (e.target.closest('.x')) { e.stopPropagation(); setActive(null); return; }
       if (e.target.closest('a')) return;
@@ -541,7 +557,7 @@ function start() {
     { side: 'right', name: 'PRESIDENTIAL', kind: 'single', pos: [16, -2, -192], D: 12.5, k: 'pres' },
     { side: 'left', name: "LET'S TALK", kind: 'sun', pos: [0, 3, -244], D: 15 },
   ];
-  const spinners = [], orbits = [], floats = [];
+  const spinners = [], orbits = [], floats = [], sys = [];
   const stations = ST.map((s, i) => {
     const g = new THREE.Group(); g.position.set(...s.pos); scene.add(g);
     const dir = s.side === 'left' ? 1 : -1;
@@ -553,13 +569,24 @@ function start() {
       Object.assign(st, { nameY: -2.3, nameZ: 2, nameW: 5.6 });
     }
     if (s.kind === 'trio') {
-      [['trakelles', -2.05, 1.65, 0], ['kaitlyn', 2.05, 1.65, -.3], ['polyteknos', 0, -1.75, .3]].forEach(([k, x, y, z], n) => {
-        const ph = porthole(k, 1.75, i); ph.position.set(x, y, z); g.add(ph); floats.push({ o: ph, y, x, ph: n * 2.1 });
+      // the three client planets orbit a small star, on a tilted orbit, passing in front of and behind each other
+      const Ro = isMobileLayout ? 3.1 : 4, tiltX = isMobileLayout ? .78 : .66, C = new THREE.Vector3(0, .4, -1);
+      const star = cssThing('pstar', 400, 1.3); extras.push({ kind: 'star', obj: star, at: C.clone().add(g.position), station: i });
+      const sg = glow(0xffe2b0, 6, .35); sg.position.copy(C); g.add(sg);
+      const plane = new THREE.Quaternion().setFromEuler(new THREE.Euler(tiltX, 0, .1));
+      const path = []; for (let a = 0; a <= 128; a++) path.push(new THREE.Vector3(Math.cos(a / 64 * Math.PI) * Ro, 0, Math.sin(a / 64 * Math.PI) * Ro).applyQuaternion(plane).add(C));
+      g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(path), new THREE.LineBasicMaterial({ color: 0xc9b199, transparent: true, opacity: .28, fog: false })));
+      const Rp = isMobileLayout ? 1.45 : 1.6;
+      [['trakelles', { ring: true }], ['kaitlyn', { moons: [{ r: .24, dist: 2.35, speed: .3, tilt: .4, color: '#9fb4c8' }] }],
+       ['polyteknos', { moons: [{ r: .2, dist: 2.2, speed: .42, tilt: -.25, color: '#b0583a' }, { r: .13, dist: 2.65, speed: .27, tilt: .55, color: '#8a837a' }] }]].forEach(([k, o], n) => {
+        const ph = porthole(k, Rp, i, o); g.add(ph);
+        sys.push({ o: ph, base: Math.PI / 2 + n * Math.PI * 2 / 3, Ro, plane, C, port: ports[ports.length - 1] });
       });
-      Object.assign(st, { nameY: -4.35, nameZ: 1, nameW: 5.6 });
+      Object.assign(st, { nameY: -4.9, nameZ: 1.2, nameW: 5.6 });
     }
     if (s.kind === 'single') {
-      const ph = porthole(s.k, 2.8, i); ph.position.set(0, .6, 0); g.add(ph); floats.push({ o: ph, y: .6, x: 0, ph: i });
+      const MOONS = { skout: [{ r: .32, dist: 3.7, speed: .18, tilt: .35, color: '#d8d0c0' }], pres: [{ r: .38, dist: 3.9, speed: .15, tilt: -.3, color: '#c8b48a' }], song: [] };
+      const ph = porthole(s.k, 2.8, i, { moons: MOONS[s.k] }); ph.position.set(0, .6, 0); g.add(ph); floats.push({ o: ph, y: .6, x: 0, ph: i });
       if (s.moon) {
         const m = porthole(s.moon, 1.05, i); g.add(m);
         orbits.push({ holder: m, base: -.55, dir, R: 3.75, ry: 2.6, cy: .6, z: 1.2, drift: .45, speed: .22 });
@@ -598,14 +625,14 @@ function start() {
     const aspect = Math.min(2, innerWidth / innerHeight), tan = Math.tan(THREE.MathUtils.degToRad(21));
     const P = [], L = [];
     // phones: aim straight at the planet and shift the lens up instead of tilting the camera, so circles stay round
-    const M = { single: [1.42, .17, -.1], trio: [1.78, .24, -.6], intro: [1.5, .22, .6], sun: [1.5, .24, .5] };
+    const M = { single: [1.42, .17, -.1], trio: [1.95, .25, -1.3], intro: [1.5, .22, .6], sun: [1.5, .24, .5] };
     lens = [];
     stations.forEach(({ s }) => {
       const m = M[s.kind], D = s.D * (mobile ? m[0] : 1);
       const shift = mobile ? 0 : .36 * D * tan * aspect * (s.side === 'left' ? -1 : 1);
       const [x, y, z] = s.pos;
-      P.push(new THREE.Vector3(x + shift, y + (mobile ? m[2] + .5 : .9), z + D));
-      L.push(new THREE.Vector3(x + shift, y + (mobile ? m[2] : .2), z));
+      P.push(new THREE.Vector3(x + shift, y + (mobile ? m[2] + .5 : s.kind === 'trio' ? 0 : .9), z + D));
+      L.push(new THREE.Vector3(x + shift, y + (mobile ? m[2] : s.kind === 'trio' ? -.7 : .2), z));
       lens.push(mobile ? m[1] : 0);
     });
     posCurve = new THREE.CatmullRomCurve3(P, false, 'centripetal');
@@ -659,6 +686,7 @@ function start() {
 
   // ---------- loop ----------
   const clock = new THREE.Clock(), cp = new THREE.Vector3(), cl = new THREE.Vector3(), wp = new THREE.Vector3();
+  let sysT = 0; const mv = new THREE.Vector3();
   let sNow = progress(), roll = 0, vx = 0, lastX = null, visible = true;
   document.addEventListener('visibilitychange', () => { visible = !document.hidden; clock.getDelta(); });
   function frame() {
@@ -685,8 +713,9 @@ function start() {
       spinners.forEach(([o, sp]) => { o.rotation.y += dt * sp; });
       floats.forEach(f => { f.o.position.y = f.y + Math.sin(t * .7 + f.ph) * .12; f.o.position.x = f.x + Math.sin(t * .4 + f.ph) * .06; });
       dust.rotation.y = Math.sin(t * .03) * .02;
-      ports.forEach(p => { p.halo.rotation.z += dt * .06; });
     }
+    if (!(activePort && sys.some(q => q.port === activePort))) sysT += reduce ? 0 : dt;
+    sys.forEach(q => { const a = q.base + sysT * Math.PI * 2 / 80; q.o.position.set(Math.cos(a) * q.Ro, 0, Math.sin(a) * q.Ro).applyQuaternion(q.plane).add(q.C); });
     orbits.forEach(o => {
       const tt = reduce ? 0 : t;
       if (o.ring) { const a = o.base + tt * o.spin; o.holder.position.set(Math.sin(a) * o.R, 0, Math.cos(a) * o.R); }
@@ -705,6 +734,16 @@ function start() {
       p.wp.copy(p.obj.position).applyMatrix4(camera.matrixWorldInverse); p.obj.position.multiplyScalar(K);
       p.obj.visible = p.wp.z < -p.R && p.wp.z > -90;
       if (p === activePort && d > .35) setActive(null);
+    });
+    extras.forEach(x => {
+      if (x.kind === 'star') { x.obj.position.copy(x.at).multiplyScalar(K); x.obj.quaternion.copy(camera.quaternion); x.obj.visible = Math.abs(sNow - x.station) < 1.2; return; }
+      const p = x.p; x.obj.visible = p.obj.visible;
+      if (!x.obj.visible) return;
+      p.g.updateWorldMatrix(true, false);
+      if (x.kind === 'ring') { x.obj.position.copy(p.obj.position); x.obj.quaternion.copy(p.obj.quaternion).multiply(x.tilt); return; }
+      const a = (reduce ? 1 : t) * x.speed + x.tilt * 5;
+      mv.set(Math.cos(a) * x.dist, Math.sin(a) * x.dist * .22, Math.sin(a) * x.dist).applyAxisAngle(Z_AXIS, x.tilt).applyMatrix4(p.g.matrixWorld).multiplyScalar(K);
+      x.obj.position.copy(mv); x.obj.quaternion.copy(camera.quaternion);
     });
 
     ray.setFromCamera(ndc, camera);
