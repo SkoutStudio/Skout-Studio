@@ -541,6 +541,7 @@ function start() {
     polyteknos: { title: 'Polyteknos × Alpha Pizza', url: 'https://polyteknoslesvos.gr', shot: 'img/polyteknos.webp', shotM: 'img/polyteknos-m.webp', color: 0xff8a50 },
     skout: { title: 'Skout Studio', url: 'https://skoutstudio.gr', shot: 'img/skoutstudio-poster.webp', shotM: 'img/skoutstudio-m.webp', color: 0xf4ecdc },
     song: { title: 'Save the Song', url: 'https://savethesong.com', shot: 'img/savethesong.webp', shotM: 'img/savethesong-m.webp', color: 0x6f8cff },
+    sample: { title: 'Save the Song sample (Emma & James)', url: 'https://emma-james.savethesong.com', color: 0xc7a2ff },
     pres: { title: 'Presidential Group', url: 'https://skoutstudio.github.io/Presidential-Group/en/', shot: 'img/presidential-poster.webp', shotM: 'img/presidential-m.webp', color: 0x5fd0e0 },
   };
   // atmosphere: a thin bright limb that fades outwards (the disc itself covers the inside)
@@ -795,7 +796,7 @@ function start() {
     { side: 'left', name: 'CLIENT SITES', kind: 'trio', pos: [-18, 5, -48], D: 16 },
     { side: 'right', name: 'SOCIALS & VIDEO', kind: 'social', pos: [16, -2, -96], D: 15 },
     { side: 'left', name: 'SKOUT', kind: 'single', pos: [-16, -3, -144], D: 12.5, k: 'skout' },
-    { side: 'right', name: 'SAVE THE SONG', kind: 'single', pos: [16, 4, -192], D: 12.5, k: 'song' },
+    { side: 'right', name: 'SAVE THE SONG', kind: 'single', pos: [16, 4, -192], D: 12.5, k: 'song', sat: 'sample' },
     { side: 'left', name: 'PRESIDENTIAL', kind: 'single', pos: [-16, -2, -240], D: 12.5, k: 'pres', sat: 'map' },
     { side: 'right', name: "LET'S TALK", kind: 'sun', pos: [0, 3, -292], D: 15 },
   ];
@@ -841,12 +842,17 @@ function start() {
       Object.assign(st, { nameY: isMobileLayout ? -2.8 : -3.9, nameZ: 1.2, nameW: isMobileLayout ? 6.4 : 7.2 });
     }
     if (s.kind === 'single') {
-      const MOONS = { skout: [{ r: .32, dist: 3.7, speed: .18, tilt: .35, color: '#d8d0c0' }], pres: [], song: [] };
+      const MOONS = { skout: [{ r: .32, dist: 3.7, speed: .18, tilt: .35, color: '#d8d0c0' }], pres: [], song: [], sample: [] };
       const ph = porthole(s.k, 2.8, i, { moons: MOONS[s.k] }); ph.position.set(0, .6, 0); g.add(ph); floats.push({ o: ph, y: .6, x: 0, ph: i });
       if (s.sat === 'map') {
         // a small planet that plays the 3D map of Lemnos and Lesvos from the live site
         const m = disc(videoTag('img/presmap'), isMobileLayout ? .9 : 1.1, i, 0x5fd0e0, { w: 320, fs: 22, bg: 'img/presmap.webp', url: SITES.pres.url, label: '3D MAP ↗' }); g.add(m);
         orbits.push({ holder: m, base: isMobileLayout ? .7 : -.55, dir, R: isMobileLayout ? 3 : 3.8, ry: 2.6, cy: .6, z: 1.2, drift: .45, speed: .2 });
+      }
+      if (s.sat === 'sample') {
+        // a small live planet with a real couple's page, so you can play the sample right here
+        const m = porthole('sample', isMobileLayout ? .85 : 1.15, i); g.add(m);
+        orbits.push({ holder: m, base: isMobileLayout ? .9 : -.55, dir, R: isMobileLayout ? 2.5 : 3.8, ry: isMobileLayout ? .6 : 2.6, cy: isMobileLayout ? -1.9 : .6, z: 1.6, drift: .35, speed: .2 });
       }
       Object.assign(st, { nameY: isMobileLayout ? -2.95 : -3.2, nameZ: .9, nameW: 6 });
     }
