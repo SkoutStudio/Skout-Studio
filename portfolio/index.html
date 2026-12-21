@@ -57,7 +57,7 @@
     .card,.chrome{pointer-events:auto}
     .port{pointer-events:none!important}
     .lens{position:absolute;inset:0;border-radius:50%;clip-path:circle(49.6%);overflow:hidden;background:#0b0a09 center top/cover no-repeat;pointer-events:auto;cursor:pointer}
-    .port iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;pointer-events:none;opacity:0;transition:opacity .9s}
+    .port iframe{position:absolute;inset:10%;width:80%;height:80%;border-radius:20%;box-shadow:0 0 0 1px rgba(255,255,255,.16);border:0;background:#fff;pointer-events:none;opacity:0;transition:opacity .9s}
     .port.ready iframe{opacity:1}
     /* lit from the upper left like the rest of the scene: highlight, night side, coloured limb */
     .port .shade{position:absolute;inset:0;border-radius:50%;pointer-events:none;transition:opacity .5s;
@@ -795,9 +795,9 @@ function start() {
     { side: 'left', name: 'JOHNNY SKOUT', kind: 'intro', pos: [0, 0, 0], D: 13 },
     { side: 'left', name: 'CLIENT SITES', kind: 'trio', pos: [-18, 5, -48], D: 16 },
     { side: 'right', name: 'SOCIALS & VIDEO', kind: 'social', pos: [16, -2, -96], D: 15 },
-    { side: 'left', name: 'SKOUT', kind: 'single', pos: [-16, -3, -144], D: 12.5, k: 'skout' },
+    { side: 'left', name: 'SKOUT STUDIO', kind: 'single', pos: [-16, -3, -144], D: 12.5, k: 'skout' },
     { side: 'right', name: 'SAVE THE SONG', kind: 'single', pos: [16, 4, -192], D: 12.5, k: 'song', sat: 'sample' },
-    { side: 'left', name: 'PRESIDENTIAL', kind: 'single', pos: [-16, -2, -240], D: 12.5, k: 'pres', sat: 'map' },
+    { side: 'left', name: 'PRESIDENTIAL GROUP', kind: 'single', pos: [-16, -2, -240], D: 12.5, k: 'pres', sat: 'map' },
     { side: 'right', name: "LET'S TALK", kind: 'sun', pos: [0, 3, -292], D: 15 },
   ];
   const spinners = [], orbits = [], floats = [], sys = [];
@@ -809,7 +809,7 @@ function start() {
       // the explorer: an astronaut floats here, then flies ahead and leads the way to the first planet
       astro = astronaut(); astro.home = new THREE.Vector3(0, .9, -1.2); astro.position.copy(astro.home); scene.add(astro);
       const ag = glow(0xe8d2ae, 9, .12); ag.position.set(0, .9, -2.5); g.add(ag);
-      Object.assign(st, { nameY: -2.35, nameZ: 2, nameW: 6 });
+      Object.assign(st, { nameY: -2.35, nameZ: 2, nameW: isMobileLayout ? 5.3 : 6 });
     }
     if (s.kind === 'trio') {
       // the three client planets orbit a small star, on a tilted orbit, passing in front of and behind each other
@@ -852,9 +852,9 @@ function start() {
       if (s.sat === 'sample') {
         // a small live planet with a real couple's page, so you can play the sample right here
         const m = porthole('sample', isMobileLayout ? .85 : 1.15, i); g.add(m);
-        orbits.push({ holder: m, base: isMobileLayout ? .9 : -.55, dir, R: isMobileLayout ? 2.5 : 3.8, ry: isMobileLayout ? .6 : 2.6, cy: isMobileLayout ? -1.9 : .6, z: 1.6, drift: .35, speed: .2 });
+        orbits.push({ holder: m, base: isMobileLayout ? .9 : -.55, dir, R: isMobileLayout ? 2.4 : 3.8, ry: isMobileLayout ? .4 : 2.6, cy: isMobileLayout ? 2.3 : .6, z: 1.6, drift: .35, speed: .2 });
       }
-      Object.assign(st, { nameY: isMobileLayout ? -2.95 : -3.2, nameZ: .9, nameW: 6 });
+      Object.assign(st, { nameY: isMobileLayout ? -2.95 : -3.2, nameZ: .9, nameW: isMobileLayout ? 5.2 : 6 });
     }
     if (s.kind === 'sun') {
       const sunMap = paint((x, y, z) => ramp([[0, [120, 40, 8]], [.45, [230, 140, 50]], [.75, [255, 214, 140]], [1, [255, 246, 222]]], fbm(x * 2.6, y * 2.6, z * 2.6, 5) * 1.15));
@@ -904,25 +904,29 @@ function start() {
   const starT = { value: 0 }, starSc = { value: 1 };
   function constellation(text, maxW, H, seed) {
     let rs = seed * 9301 + 49297; const rnd = () => (rs = (rs * 16807) % 2147483647) / 2147483647;
-    const pts = [], segs = [], idx = new Map(); let x = 0;
+    const pts = [], segs = [], idx = new Map(); let x = 0, row = 0;
+    const widths = [];
     [...text].forEach((ch, n) => {
+      if (ch === '\n') { widths.push(x - .3); x = 0; row++; return; }
       if (ch === ' ') { x += .42; return; }
       const gl = GLYPHS[ch]; if (!gl) { x += .4; return; }
       gl[1].forEach(line => {
         let prev = -1;
         line.forEach(([a, b]) => {
           const key = n + ':' + a + ',' + b;
-          if (!idx.has(key)) { idx.set(key, pts.length); pts.push([x + a + (rnd() - .5) * .05, b + (rnd() - .5) * .05]); }
+          if (!idx.has(key)) { idx.set(key, pts.length); pts.push([x + a + (rnd() - .5) * .05, b + (rnd() - .5) * .05 - row * 1.45, row]); }
           const k = idx.get(key); if (prev >= 0) segs.push([prev, k]); prev = k;
         });
       });
       x += gl[0] + .3;
     });
-    const W = x - .3, sc = Math.min(H, maxW / W);
-    const P = pts.map(([a, b]) => [(a - W / 2) * sc, (b - .5) * sc]);
+    widths.push(x - .3);
+    // every line is centred; the first line keeps the old place, the next goes below
+    const W = Math.max(...widths), sc = Math.min(H, maxW / W), mid = .5;
+    const P = pts.map(([a, b, r]) => [(a - widths[r] / 2) * sc, (b - mid) * sc]);
     // a few loose stars around the word, like the sky behind it
     const loose = Math.round(W * 1.4);
-    for (let k = 0; k < loose; k++) P.push([(rnd() - .5) * (W * sc + 1.2), (rnd() - .5) * (sc + 1.1)]);
+    for (let k = 0; k < loose; k++) P.push([(rnd() - .5) * (W * sc + 1.2), (rnd() - .5) * (sc * (1 + row * 1.45) + 1.1)]);
     const n = P.length, pos = new Float32Array(n * 3), sz = new Float32Array(n), ph = new Float32Array(n), ord = new Float32Array(n);
     P.forEach(([a, b], k) => {
       const lone = k >= pts.length;
@@ -950,7 +954,9 @@ function start() {
     return g;
   }
   stations.forEach((st, i) => {
-    const c = constellation(st.s.name, st.nameW, .78, i + 3);
+    // on phones a long name goes on two lines, so it stays big enough to read
+    const nm = isMobileLayout && st.s.name.length > 12 ? st.s.name.replace(/ (?=\S+$)/, '\n') : st.s.name;
+    const c = constellation(nm, st.nameW, .78, i + 3);
     c.position.set(0, st.nameY, st.nameZ); st.g.add(c); st.name = c;
   });
 
