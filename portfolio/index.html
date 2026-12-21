@@ -233,7 +233,7 @@
       <p class="lab">Junior web developer · Lesvos, Greece · <em>open to work</em></p>
       <h1>Johnny Skout</h1>
       <p class="lead">I build websites that real businesses use every day, and the occasional thing nobody asked for.</p>
-      <p class="txt">This is a walk through my work: websites for local businesses, social media and promo videos, then three projects that go further. Each one is a planet. Scroll to fly from one to the next.</p>
+      <p class="txt">This is a walk through my work: websites for local businesses, social media and promo videos, then three projects that go further. Each one is a planet. Scroll, and follow the astronaut from one to the next.</p>
       <h3>Day to day</h3>
       <div class="skills"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>React</span><span>TypeScript</span><span>Three.js</span><span>Vite</span><span>Tailwind</span><span>Python scripts</span><span>Git</span><span>Netlify · Cloudflare</span></div>
       <h3>Learning now</h3>
@@ -638,6 +638,126 @@ function start() {
     return g;
   }
 
+  // ---------- the astronaut (station 00) ----------
+  let astro = null;
+  // a small starry sky with a warm sun and a blue planet limb, only for the gold visor to reflect
+  const visorEnv = (() => {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 256; const g = c.getContext('2d');
+    g.fillStyle = '#040406'; g.fillRect(0, 0, 512, 256);
+    for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(255,255,255,${.2 + Math.random() * .8})`; g.fillRect(Math.random() * 512, Math.random() * 170, 1, 1); }
+    let r = g.createRadialGradient(150, 80, 0, 150, 80, 90); r.addColorStop(0, 'rgba(255,246,225,1)'); r.addColorStop(.12, 'rgba(255,214,150,.9)'); r.addColorStop(1, 'rgba(255,180,90,0)');
+    g.fillStyle = r; g.fillRect(0, 0, 512, 256);
+    r = g.createLinearGradient(0, 175, 0, 256); r.addColorStop(0, 'rgba(120,170,220,0)'); r.addColorStop(.25, 'rgba(110,160,215,.9)'); r.addColorStop(1, 'rgba(20,40,80,1)');
+    g.fillStyle = r; g.beginPath(); g.ellipse(330, 420, 420, 240, 0, 0, Math.PI * 2); g.fill();
+    const t = new THREE.CanvasTexture(c); t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace;
+    return pmrem.fromEquirectangular(t).texture;
+  })();
+  function astronaut() {
+    const A = new THREE.Group(), body = new THREE.Group(); A.add(body);
+    const suit = new THREE.MeshStandardMaterial({ color: 0xeeeae2, roughness: .62, metalness: 0, envMapIntensity: .5 });
+    const seam = new THREE.MeshStandardMaterial({ color: 0xd6d0c4, roughness: .7 });
+    const gold = new THREE.MeshStandardMaterial({ color: 0xc9a77c, roughness: .3, metalness: .85, envMap: visorEnv, envMapIntensity: 1.4 });
+    const dark = new THREE.MeshStandardMaterial({ color: 0x2b2824, roughness: .5, metalness: .3 });
+    const visor = new THREE.MeshPhysicalMaterial({ color: 0xe0a648, metalness: 1, roughness: .06, clearcoat: 1, clearcoatRoughness: .04, envMap: visorEnv, envMapIntensity: 2.2 });
+    const add = (geo, mat, x, y, z, par = body) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); par.add(m); return m; };
+    const cap = (r, l) => new THREE.CapsuleGeometry(r, l, 8, 20);
+    // helmet, gold visor and neck ring
+    add(new THREE.SphereGeometry(.8, 48, 36), suit, 0, 1.28, 0);
+    const v = add(new THREE.SphereGeometry(.815, 48, 36, -.06 * Math.PI, 1.12 * Math.PI, .58, 1.3), visor, 0, 1.25, .02); v.scale.set(1, .95, 1.02);
+    const vr = add(new THREE.TorusGeometry(.62, .05, 12, 48), gold, 0, 1.22, .5); vr.scale.set(1.08, .9, 1);
+    add(new THREE.CylinderGeometry(.05, .05, .1, 12), dark, .62, 1.62, -.2);   // helmet lamp
+    const lamp = add(new THREE.SphereGeometry(.045, 12, 8), new THREE.MeshBasicMaterial({ color: 0xfff3d6 }), .62, 1.69, -.2);
+    add(new THREE.TorusGeometry(.48, .09, 14, 40), gold, 0, .52, 0).rotation.x = Math.PI / 2;
+    // torso, chest panel, backpack
+    const torso = add(cap(.62, .62), suit, 0, -.05, 0); torso.scale.set(1.05, 1, .82);
+    add(new THREE.TorusGeometry(.6, .045, 10, 40), seam, 0, -.62, 0).rotation.x = Math.PI / 2;
+    add(new THREE.BoxGeometry(.56, .36, .12), dark, 0, .08, .5);
+    const leds = [0xe0a648, 0x7fc7a2, 0xe86f5b].map((c, i) => add(new THREE.SphereGeometry(.035, 10, 8), new THREE.MeshBasicMaterial({ color: c }), -.15 + i * .15, .12, .57));
+    add(new THREE.BoxGeometry(.3, .05, .02), gold, 0, -.02, .565);
+    const pack = add(new THREE.BoxGeometry(1.08, 1.2, .5), suit, 0, .12, -.66); pack.scale.set(1, 1, 1);
+    add(new THREE.BoxGeometry(.9, .12, .52), seam, 0, .5, -.67);
+    [-.3, .3].forEach(x => { add(new THREE.CylinderGeometry(.13, .17, .22, 16), dark, x, -.56, -.68); });
+    // arms: shoulder joint → upper arm → elbow joint → forearm → glove
+    const arm = side => {
+      const sh = new THREE.Group(); sh.position.set(side * .74, .38, 0); body.add(sh);
+      add(new THREE.SphereGeometry(.26, 20, 16), suit, 0, 0, 0, sh);
+      add(cap(.2, .42), suit, 0, -.36, 0, sh);
+      const el = new THREE.Group(); el.position.set(0, -.68, 0); sh.add(el);
+      add(new THREE.TorusGeometry(.2, .04, 8, 24), seam, 0, .02, 0, el).rotation.x = Math.PI / 2;
+      add(cap(.18, .36), suit, 0, -.3, 0, el);
+      add(new THREE.CylinderGeometry(.2, .2, .1, 18), gold, 0, -.55, 0, el);
+      add(new THREE.SphereGeometry(.19, 18, 14), seam, 0, -.72, 0, el);
+      return { sh, el };
+    };
+    const L = arm(-1), R = arm(1);
+    // legs
+    const leg = side => {
+      const hip = new THREE.Group(); hip.position.set(side * .3, -.72, 0); body.add(hip);
+      add(cap(.24, .42), suit, 0, -.34, 0, hip);
+      const kn = new THREE.Group(); kn.position.set(0, -.7, 0); hip.add(kn);
+      add(new THREE.TorusGeometry(.23, .045, 8, 24), seam, 0, 0, 0, kn).rotation.x = Math.PI / 2;
+      add(cap(.22, .38), suit, 0, -.3, 0, kn);
+      const boot = add(new THREE.BoxGeometry(.4, .24, .56), dark, 0, -.66, .08, kn); boot.geometry.translate(0, 0, 0);
+      return { hip, kn };
+    };
+    const LL = leg(-1), RL = leg(1);
+    // relaxed zero-g pose
+    L.sh.rotation.set(.15, 0, -.32); L.el.rotation.set(-.55, 0, 0);
+    R.sh.rotation.set(-.1, 0, .5); R.el.rotation.set(-.4, 0, 0);
+    LL.hip.rotation.set(.22, 0, -.06); LL.kn.rotation.set(-.5, 0, 0);
+    RL.hip.rotation.set(-.12, 0, .08); RL.kn.rotation.set(-.28, 0, 0);
+    // jet glow under the backpack, only while flying
+    const jets = [-.3, .3].map(x => { const j = glow(0xffc887, 1.4, 0); j.position.set(x, -.85, -.68); body.add(j); return j; });
+    const trail = glow(0xffb070, 3.2, 0); trail.position.set(0, -1.3, -.9); body.add(trail);
+    body.rotation.set(.12, -.5, .1);
+    A.scale.setScalar(1.15);
+    A.userData = { body, L, R, LL, RL, jets, trail, lamp, leds };
+    return A;
+  }
+  const _aq = new THREE.Quaternion(), _am = new THREE.Matrix4(), _ap = new THREE.Vector3(), _an = new THREE.Vector3();
+  let astroPath = null; const _up = new THREE.Vector3(0, 1, 0);
+  function updateAstro(t, dt) {
+    if (!astro) return;
+    const U = astro.userData, s = sNow;
+    if (!astroPath) {
+      // he leads: eases out from the start to hover just beside the client system, then carries on and shrinks away
+      const P1 = new THREE.Vector3(...ST[1].pos), P2 = new THREE.Vector3(...ST[2].pos);
+      const E = P1.clone().add(isMobileLayout ? new THREE.Vector3(2.2, 3.4, -5) : new THREE.Vector3(4.6, 3, -4));
+      const C = astro.home.clone().lerp(E, .5).add(new THREE.Vector3(1.5, 2.5, 0));
+      const F = P1.clone().lerp(P2, .5).add(new THREE.Vector3(0, 7, -8));
+      astroPath = q => {
+        const o = new THREE.Vector3();
+        if (q <= 1) { const k = 1 - Math.pow(1 - clamp(q), 2.2), m = 1 - k; return o.copy(astro.home).multiplyScalar(m * m).addScaledVector(C, 2 * m * k).addScaledVector(E, k * k); }
+        const k = clamp((q - 1) / .7); return o.copy(E).lerp(F, k * k);
+      };
+    }
+    _ap.copy(astroPath(s)); _an.copy(astroPath(s + .03));
+    if (_an.distanceToSquared(_ap) < 1e-6) _an.copy(_ap).sub(astroPath(s - .03)).add(_ap);
+    const fly = clamp(s / .12) * Math.min(1, Math.abs(s - 1) / .12) * (1 - clamp((s - 1.55) / .15));
+    const bob = reduce ? 0 : Math.sin(t * .8) * .14 * (1 - fly * .6);
+    astro.position.set(_ap.x, _ap.y + bob, _ap.z);
+    astro.visible = s < 1.75;
+    astro.scale.setScalar(s <= 1 ? 1.15 - .55 * clamp(s) : .6 * (1 - clamp((s - 1) / .7)));
+    // turn from facing you (3/4) to heading along the path, backpack toward the camera
+    const rest = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, reduce ? 0 : Math.sin(t * .23) * .12, 0));
+    _am.lookAt(_an, _ap, _up); _aq.setFromRotationMatrix(_am);
+    const head = new THREE.Quaternion().multiplyQuaternions(_aq, new THREE.Quaternion().setFromEuler(new THREE.Euler(1.0, 0, 0)));
+    astro.quaternion.slerpQuaternions(rest, head, fly);
+    U.body.rotation.set(.12 + (reduce ? 0 : Math.sin(t * .5) * .05), -.5 * (1 - fly) + (reduce ? 0 : Math.sin(t * .31) * .08), .1 + (reduce ? 0 : Math.sin(t * .4) * .06));
+    // waves at you while you are at the start
+    const wave = Math.max(1 - clamp(s / .25), 1 - clamp(Math.abs(s - 1) / .2)) * (reduce ? 0 : 1);
+    U.R.sh.rotation.set(-.1 - wave * .2, 0, .5 + wave * 1.9);
+    U.R.el.rotation.set(-.4 - wave * .3, 0, wave * (.5 + Math.sin(t * 5) * .35));
+    // arms back and legs together while flying
+    U.L.sh.rotation.z = -.32 - fly * .25; U.L.sh.rotation.x = .15 + fly * .5;
+    if (fly > 0) { U.R.sh.rotation.z += -fly * .4; U.R.sh.rotation.x += fly * .5; }
+    U.LL.hip.rotation.x = .22 - fly * .3; U.RL.hip.rotation.x = -.12 + fly * .15;
+    const flick = reduce ? 1 : .8 + Math.sin(t * 31) * .12 + Math.sin(t * 17) * .08;
+    U.jets.forEach(j => { j.material.opacity = fly * .55 * flick; j.scale.setScalar(.8 + fly * .5); });
+    U.trail.material.opacity = fly * .22 * flick;
+    U.lamp.material.color.setScalar(reduce || Math.sin(t * 2.4) > -.2 ? 1 : .25);
+  }
+
   // ---------- the stations ----------
   const ST = [
     { side: 'left', name: 'JOHNNY SKOUT', kind: 'intro', pos: [0, 0, 0], D: 13 },
@@ -654,9 +774,9 @@ function start() {
     const dir = s.side === 'left' ? 1 : -1;
     const st = { g, s };
     if (s.kind === 'intro') {
-      const p = planet(2.5, gas(PAL.champagne, 7, 1.3, 1), 0xe8d2ae); p.position.set(0, 1, -1.5); g.add(p); spinners.push([p.userData.body, .05]);
-      const ring = new THREE.Mesh(new THREE.RingGeometry(2.5 * 1.4, 2.5 * 2.3, 160), new THREE.MeshBasicMaterial({ map: ringTex(), transparent: true, side: THREE.DoubleSide, depthWrite: false }));
-      ring.rotation.set(-Math.PI / 2 + .32, .18, 0); p.add(ring);
+      // the explorer: an astronaut floats here, then flies ahead and leads the way to the first planet
+      astro = astronaut(); astro.home = new THREE.Vector3(0, .9, -1.2); astro.position.copy(astro.home); scene.add(astro);
+      const ag = glow(0xe8d2ae, 9, .12); ag.position.set(0, .9, -2.5); g.add(ag);
       Object.assign(st, { nameY: -2.35, nameZ: 2, nameW: 6 });
     }
     if (s.kind === 'trio') {
@@ -931,6 +1051,7 @@ function start() {
       else { const a = o.base + Math.sin(tt * o.speed) * o.drift; o.holder.position.set(o.dir * Math.cos(a) * o.R, o.cy + Math.sin(a) * o.ry, o.z); }
     });
     billboards.forEach(b => b.lookAt(camera.position));
+    updateAstro(t, dt);
     starT.value = t;
     stations.forEach((st, i) => {
       const c = st.name, u = c.userData, d = Math.abs(sNow - i);
@@ -942,13 +1063,24 @@ function start() {
 
     // live windows: load once the camera has (nearly) arrived, drop them when far away, hide what is behind us
     const settled = Math.abs(target - sNow) < .1;
+    // the live windows are drawn on a layer above the 3D scene, so hide any that sit behind the astronaut
+    let occ = null;
+    if (astro && astro.visible) {
+      const c = _ap.copy(astro.position).applyMatrix4(camera.matrixWorldInverse);
+      if (c.z < -1) { const z = -c.z, h = 2.35 * astro.scale.x / z; occ = { x: c.x / z, y: (c.y + .15 * astro.scale.x) / z, z, w: h * .62, h }; }
+    }
+    const hidden = (v, R) => {
+      if (!occ || -v.z < occ.z + 1) return false;
+      const z = -v.z, o = R / z, nx = (v.x / z - occ.x) / (occ.w + o), ny = (v.y / z - occ.y) / (occ.h + o);
+      return nx * nx + ny * ny < 1;
+    };
     ports.forEach(p => {
       const d = Math.abs(sNow - p.station);
       if (!p.loaded && d < .45 && settled) load(p);
       else if (p.loaded && d > 1.6) unload(p);
       p.g.getWorldPosition(p.obj.position); p.g.getWorldQuaternion(p.obj.quaternion);
       p.wp.copy(p.obj.position).applyMatrix4(camera.matrixWorldInverse); p.obj.position.multiplyScalar(K);
-      p.obj.visible = p.wp.z < -p.R && p.wp.z > -150;
+      p.obj.visible = p.wp.z < -p.R && p.wp.z > -150 && !hidden(p.wp, p.R);
       if (p === activePort && d > .35) setActive(null);
     });
     sats.forEach(q => {
@@ -962,10 +1094,10 @@ function start() {
       }
       q.g.getWorldPosition(q.obj.position); q.g.getWorldQuaternion(q.obj.quaternion);
       q.wp.copy(q.obj.position).applyMatrix4(camera.matrixWorldInverse); q.obj.position.multiplyScalar(K);
-      q.obj.visible = q.wp.z < -q.R && q.wp.z > -150;
+      q.obj.visible = q.wp.z < -q.R && q.wp.z > -150 && !hidden(q.wp, q.R);
     });
     extras.forEach(x => {
-      if (x.kind === 'star') { x.obj.position.copy(x.at).multiplyScalar(K); x.obj.quaternion.copy(camera.quaternion); x.obj.visible = Math.abs(sNow - x.station) < 1.2; return; }
+      if (x.kind === 'star') { x.obj.position.copy(x.at).multiplyScalar(K); x.obj.quaternion.copy(camera.quaternion); x.obj.visible = Math.abs(sNow - x.station) < 1.2 && !hidden(mv.copy(x.at).applyMatrix4(camera.matrixWorldInverse), .7); return; }
       const p = x.p; x.obj.visible = p.obj.visible;
       if (!x.obj.visible) return;
       p.g.updateWorldMatrix(true, false);
