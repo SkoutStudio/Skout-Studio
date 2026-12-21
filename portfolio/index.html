@@ -357,8 +357,6 @@
 
 <script type="module">
 import * as THREE from 'three';
-import { FontLoader } from 'three/addons/FontLoader.js';
-import { TextGeometry } from 'three/addons/TextGeometry.js';
 import { RoomEnvironment } from 'three/addons/RoomEnvironment.js';
 import { CSS3DRenderer, CSS3DObject } from 'three/addons/CSS3DRenderer.js';
 
@@ -396,7 +394,8 @@ function start() {
   // ---------- loading ----------
   const manager = new THREE.LoadingManager();
   const loadbar = document.getElementById('loadbar');
-  const hideLoader = () => document.getElementById('loader').classList.add('gone');
+  let launched = false;
+  const hideLoader = () => { document.getElementById('loader').classList.add('gone'); launched = true; };
   manager.onProgress = (u, l, t) => { loadbar.style.transform = `scaleX(${l / t})`; };
   manager.onLoad = () => setTimeout(hideLoader, 250);
   setTimeout(hideLoader, 9000);
@@ -650,7 +649,7 @@ function start() {
       const p = planet(2.5, gas(PAL.champagne, 7, 1.3, 1), 0xe8d2ae); p.position.set(0, 1, -1.5); g.add(p); spinners.push([p.userData.body, .05]);
       const ring = new THREE.Mesh(new THREE.RingGeometry(2.5 * 1.4, 2.5 * 2.3, 160), new THREE.MeshBasicMaterial({ map: ringTex(), transparent: true, side: THREE.DoubleSide, depthWrite: false }));
       ring.rotation.set(-Math.PI / 2 + .32, .18, 0); p.add(ring);
-      Object.assign(st, { nameY: -2.3, nameZ: 2, nameW: 5.6 });
+      Object.assign(st, { nameY: -2.35, nameZ: 2, nameW: 6 });
     }
     if (s.kind === 'trio') {
       // the three client planets orbit a small star, on a tilted orbit, passing in front of and behind each other
@@ -666,7 +665,7 @@ function start() {
         const ph = porthole(k, Rp, i, o); g.add(ph);
         sys.push({ o: ph, base: Math.PI / 2 + n * Math.PI * 2 / 3, Ro, plane, C, port: ports[ports.length - 1] });
       });
-      Object.assign(st, { nameY: -4.9, nameZ: 1.2, nameW: 5.6 });
+      Object.assign(st, { nameY: -4.9, nameZ: 1.2, nameW: 6.6 });
     }
     if (s.kind === 'social') {
       // the socials planet shows real numbers; three video satellites orbit it on a tilted path
@@ -680,7 +679,7 @@ function start() {
         const h = disc(c.src ? videoTag(c.src) : reelCover(c), isMobileLayout ? .8 : 1.1, i, c.color, { w: 300, fs: 20 }); g.add(h);
         sys.push({ o: h, base: Math.PI / 2 + n * Math.PI * 2 / 3, Ro, plane, C, per: 60 });
       });
-      Object.assign(st, { nameY: isMobileLayout ? -2.75 : -3.9, nameZ: 1.2, nameW: 5.8 });
+      Object.assign(st, { nameY: isMobileLayout ? -2.8 : -3.9, nameZ: 1.2, nameW: isMobileLayout ? 6.4 : 7.2 });
     }
     if (s.kind === 'single') {
       const MOONS = { skout: [{ r: .32, dist: 3.7, speed: .18, tilt: .35, color: '#d8d0c0' }], pres: [], song: [] };
@@ -690,7 +689,7 @@ function start() {
         const m = disc(videoTag('img/presmap'), isMobileLayout ? .9 : 1.1, i, 0x5fd0e0, { w: 320, fs: 22, bg: 'img/presmap.webp', url: SITES.pres.url, label: '3D MAP ↗' }); g.add(m);
         orbits.push({ holder: m, base: isMobileLayout ? .7 : -.55, dir, R: isMobileLayout ? 3 : 3.8, ry: 2.6, cy: .6, z: 1.2, drift: .45, speed: .2 });
       }
-      Object.assign(st, { nameY: -3.15, nameZ: .9, nameW: 4.8 });
+      Object.assign(st, { nameY: isMobileLayout ? -2.95 : -3.2, nameZ: .9, nameW: 6 });
     }
     if (s.kind === 'sun') {
       const sunMap = paint((x, y, z) => ramp([[0, [120, 40, 8]], [.45, [230, 140, 50]], [.75, [255, 214, 140]], [1, [255, 246, 222]]], fbm(x * 2.6, y * 2.6, z * 2.6, 5) * 1.15));
@@ -702,19 +701,92 @@ function start() {
         const holder = new THREE.Group(); orbit.add(holder); holder.add(thumb(k, .8));
         orbits.push({ holder, ring: true, base: n / 6 * Math.PI * 2, R: 5, spin: .12 });
       });
-      Object.assign(st, { nameY: -2.5, nameZ: 2.6, nameW: 5.4 });
+      Object.assign(st, { nameY: -2.55, nameZ: 2.6, nameW: 6.2 });
     }
     return st;
   });
 
-  // names in brushed metal
-  new FontLoader(manager).load('lib/name-font.json', font => {
-    stations.forEach(st => {
-      const geo = new TextGeometry(st.s.name, { font, size: .52, height: .16, curveSegments: 7, bevelEnabled: true, bevelThickness: .025, bevelSize: .014, bevelSegments: 3 });
-      geo.computeBoundingBox(); const bb = geo.boundingBox; geo.translate(-(bb.max.x + bb.min.x) / 2, -(bb.max.y + bb.min.y) / 2, 0);
-      const m = new THREE.Mesh(geo, metal); m.scale.setScalar(Math.min(1.3, st.nameW / (bb.max.x - bb.min.x)));
-      m.position.set(0, st.nameY, st.nameZ); st.g.add(m); st.name = m;
+  // ---------- names as constellations: a star on every joint of a letter, thin lines between them ----------
+  const GLYPHS = {
+    A: [.62, [[[0, 0], [.31, 1], [.62, 0]], [[.13, .42], [.49, .42]]]],
+    C: [.58, [[[.58, .82], [.34, 1], [.08, .84], [0, .5], [.08, .16], [.34, 0], [.58, .18]]]],
+    D: [.58, [[[0, 0], [0, 1], [.32, .96], [.56, .72], [.58, .3], [.34, .04], [0, 0]]]],
+    E: [.52, [[[.52, 1], [0, 1], [0, .5], [0, 0], [.52, 0]], [[0, .5], [.4, .5]]]],
+    G: [.6, [[[.58, .84], [.34, 1], [.08, .84], [0, .5], [.08, .16], [.34, 0], [.6, .14], [.6, .46], [.36, .46]]]],
+    H: [.58, [[[0, 0], [0, .5], [0, 1]], [[.58, 0], [.58, .5], [.58, 1]], [[0, .5], [.58, .5]]]],
+    I: [0, [[[0, 0], [0, .52], [0, 1]]]],
+    J: [.46, [[[.46, 1], [.46, .3], [.32, .02], [.1, .04], [0, .28]]]],
+    K: [.56, [[[0, 0], [0, .45], [0, 1]], [[.54, 1], [0, .45], [.56, 0]]]],
+    L: [.48, [[[0, 1], [0, 0], [.48, 0]]]],
+    M: [.7, [[[0, 0], [0, 1], [.35, .4], [.7, 1], [.7, 0]]]],
+    N: [.58, [[[0, 0], [0, 1], [.58, 0], [.58, 1]]]],
+    O: [.6, [[[.3, 1], [.56, .84], [.6, .36], [.38, 0], [.08, .1], [0, .6], [.3, 1]]]],
+    P: [.54, [[[0, 0], [0, .48], [0, 1], [.38, .98], [.54, .76], [.4, .5], [0, .48]]]],
+    R: [.58, [[[0, 0], [0, .48], [0, 1], [.38, .98], [.54, .76], [.4, .5], [0, .48]], [[.4, .5], [.58, 0]]]],
+    S: [.54, [[[.54, .86], [.3, 1], [.04, .86], [.06, .6], [.48, .42], [.54, .16], [.28, 0], [0, .12]]]],
+    T: [.6, [[[0, 1], [.3, 1], [.6, 1]], [[.3, 1], [.3, .5], [.3, 0]]]],
+    U: [.58, [[[0, 1], [0, .28], [.14, 0], [.44, 0], [.58, .28], [.58, 1]]]],
+    V: [.6, [[[0, 1], [.3, 0], [.6, 1]]]],
+    Y: [.6, [[[0, 1], [.3, .5], [.6, 1]], [[.3, .5], [.3, 0]]]],
+    '&': [.62, [[[.62, 0], [.12, .62], [.16, .94], [.36, .96], [.4, .76], [0, .3], [.1, .02], [.36, 0], [.6, .34]]]],
+    "'": [0, [[[0, 1], [0, .74]]]],
+  };
+  // star sprite: a hard core with a wide soft halo
+  const cstarTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+    const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    [[0, 1], [.1, .95], [.2, .42], [.42, .1], [.7, .025], [1, 0]].forEach(([o, a]) => r.addColorStop(o, `rgba(255,255,255,${a})`));
+    g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+  const starT = { value: 0 }, starSc = { value: 1 };
+  function constellation(text, maxW, H, seed) {
+    let rs = seed * 9301 + 49297; const rnd = () => (rs = (rs * 16807) % 2147483647) / 2147483647;
+    const pts = [], segs = [], idx = new Map(); let x = 0;
+    [...text].forEach((ch, n) => {
+      if (ch === ' ') { x += .42; return; }
+      const gl = GLYPHS[ch]; if (!gl) { x += .4; return; }
+      gl[1].forEach(line => {
+        let prev = -1;
+        line.forEach(([a, b]) => {
+          const key = n + ':' + a + ',' + b;
+          if (!idx.has(key)) { idx.set(key, pts.length); pts.push([x + a + (rnd() - .5) * .05, b + (rnd() - .5) * .05]); }
+          const k = idx.get(key); if (prev >= 0) segs.push([prev, k]); prev = k;
+        });
+      });
+      x += gl[0] + .3;
     });
+    const W = x - .3, sc = Math.min(H, maxW / W);
+    const P = pts.map(([a, b]) => [(a - W / 2) * sc, (b - .5) * sc]);
+    // a few loose stars around the word, like the sky behind it
+    const loose = Math.round(W * 1.4);
+    for (let k = 0; k < loose; k++) P.push([(rnd() - .5) * (W * sc + 1.2), (rnd() - .5) * (sc + 1.1)]);
+    const n = P.length, pos = new Float32Array(n * 3), sz = new Float32Array(n), ph = new Float32Array(n), ord = new Float32Array(n);
+    P.forEach(([a, b], k) => {
+      const lone = k >= pts.length;
+      pos.set([a, b, lone ? (rnd() - .5) * .6 : 0], k * 3);
+      sz[k] = lone ? .14 + rnd() * .14 : (rnd() < .22 ? .62 + rnd() * .2 : .32 + rnd() * .2);
+      ph[k] = rnd(); ord[k] = lone ? rnd() : (a / (W * sc) + .5);
+    });
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('sz', new THREE.BufferAttribute(sz, 1));
+    geo.setAttribute('ph', new THREE.BufferAttribute(ph, 1)); geo.setAttribute('o', new THREE.BufferAttribute(ord, 1));
+    const mat = new THREE.ShaderMaterial({
+      uniforms: { map: { value: cstarTex }, t: starT, sc: starSc, r: { value: 0 } },
+      vertexShader: 'attribute float sz;attribute float ph;attribute float o;uniform float t;uniform float sc;uniform float r;varying float vA;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=sz*sc/-mv.z;vA=(.74+.26*sin(t*(1.1+ph*1.6)+ph*6.283))*smoothstep(o-.08,o,r*1.08);gl_Position=projectionMatrix*mv;}',
+      fragmentShader: 'uniform sampler2D map;varying float vA;void main(){float a=texture2D(map,gl_PointCoord).a*vA;gl_FragColor=vec4(vec3(.92,.95,1.)*a,a);}',
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    });
+    // lines sorted left to right so the word draws itself in reading order
+    segs.sort((u, v) => Math.min(P[u[0]][0], P[u[1]][0]) - Math.min(P[v[0]][0], P[v[1]][0]));
+    const lp = new Float32Array(segs.length * 6);
+    segs.forEach(([u, v], k) => lp.set([P[u][0], P[u][1], 0, P[v][0], P[v][1], 0], k * 6));
+    const lgeo = new THREE.BufferGeometry(); lgeo.setAttribute('position', new THREE.BufferAttribute(lp, 3)); lgeo.setDrawRange(0, 0);
+    const lines = new THREE.LineSegments(lgeo, new THREE.LineBasicMaterial({ color: 0xd6def7, transparent: true, opacity: .55, depthWrite: false }));
+    const g = new THREE.Group(); g.add(lines, new THREE.Points(geo, mat));
+    g.userData = { mat, lgeo, nSeg: segs.length, rv: 0 };
+    return g;
+  }
+  stations.forEach((st, i) => {
+    const c = constellation(st.s.name, st.nameW, .78, i + 3);
+    c.position.set(0, st.nameY, st.nameZ); st.g.add(c); st.name = c;
   });
 
   // ---------- camera path through all planets ----------
@@ -748,6 +820,7 @@ function start() {
     centers = sections.map((s, i) => i === 0 ? 0 : i === N - 1 ? maxY : s.offsetTop + s.offsetHeight / 2 - innerHeight / 2);
     camera.aspect = cssCamera.aspect = innerWidth / innerHeight; camera.clearViewOffset(); cssCamera.clearViewOffset(); lastOff = null;
     renderer.setSize(innerWidth, innerHeight, false); cssRenderer.setSize(innerWidth, innerHeight);
+    starSc.value = renderer.getDrawingBufferSize(new THREE.Vector2()).y / (2 * Math.tan(THREE.MathUtils.degToRad(21)));
   }
   addEventListener('resize', measure); measure();
   function progress() {
@@ -850,7 +923,14 @@ function start() {
       else { const a = o.base + Math.sin(tt * o.speed) * o.drift; o.holder.position.set(o.dir * Math.cos(a) * o.R, o.cy + Math.sin(a) * o.ry, o.z); }
     });
     billboards.forEach(b => b.lookAt(camera.position));
-    stations.forEach(st => { if (st.name) { st.name.getWorldPosition(wp); st.name.lookAt(camera.position.x, wp.y, camera.position.z); } });
+    starT.value = t;
+    stations.forEach((st, i) => {
+      const c = st.name, u = c.userData, d = Math.abs(sNow - i);
+      c.quaternion.copy(camera.quaternion);   // parallel to the screen, so the words stay level
+      // the name draws itself as you arrive, and again on the next visit
+      if (d < .55 && launched) u.rv = reduce ? 1 : Math.min(1, u.rv + dt / 1.8); else if (d > 1.4) u.rv = 0;
+      u.mat.uniforms.r.value = u.rv; u.lgeo.setDrawRange(0, 2 * Math.round(u.nSeg * Math.min(1, u.rv * 1.08)));
+    });
 
     // live windows: load once the camera has (nearly) arrived, drop them when far away, hide what is behind us
     const settled = Math.abs(target - sNow) < .1;
