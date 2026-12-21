@@ -383,7 +383,17 @@ function start() {
   const N = sections.length;
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.5 : 1.6));
+  const prMax = Math.min(devicePixelRatio || 1, small ? 1.5 : 1.6), prMin = Math.min(prMax, small ? .9 : 1);
+  let pr = prMax, slowT = 0, fastT = 0, ema = 1 / 60;
+  renderer.setPixelRatio(pr);
+  // keep the frame rate up: render a little softer while the device struggles, sharpen again when it has room
+  function adapt(dt) {
+    ema += (dt - ema) * .08;
+    if (ema > 1 / 48) { slowT += dt; fastT = 0; } else if (ema < 1 / 58) { fastT += dt; slowT = 0; } else { slowT = fastT = 0; }
+    const next = slowT > 1 && pr > prMin ? Math.max(prMin, pr - .15) : fastT > 5 && pr < prMax ? Math.min(prMax, pr + .1) : pr;
+    if (next !== pr) { pr = next; slowT = fastT = 0; renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight, false);
+      starSc.value = renderer.getDrawingBufferSize(new THREE.Vector2()).y / (2 * Math.tan(THREE.MathUtils.degToRad(21))); }
+  }
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.1;
@@ -715,37 +725,58 @@ function start() {
     return A;
   }
   const _aq = new THREE.Quaternion(), _am = new THREE.Matrix4(), _ap = new THREE.Vector3(), _an = new THREE.Vector3();
-  let astroPath = null; const _up = new THREE.Vector3(0, 1, 0);
+  let astroPath = null; const _up = new THREE.Vector3(0, 1, 0), _ax = new THREE.Vector3(1, 0, 0), _az = new THREE.Vector3(0, 0, 1);
   function updateAstro(t, dt) {
     if (!astro) return;
     const U = astro.userData, s = sNow;
     if (!astroPath) {
-      // he leads: eases out from the start to hover just beside the client system, then carries on and shrinks away
-      const P1 = new THREE.Vector3(...ST[1].pos), P2 = new THREE.Vector3(...ST[2].pos);
-      const E = P1.clone().add(isMobileLayout ? new THREE.Vector3(2.2, 3.4, -5) : new THREE.Vector3(4.6, 3, -4));
-      const C = astro.home.clone().lerp(E, .5).add(new THREE.Vector3(1.5, 2.5, 0));
-      const F = P1.clone().lerp(P2, .5).add(new THREE.Vector3(0, 7, -8));
+      // a perch at every station: just behind and beside what you are looking at, so the live windows pass in front of him
+      const M = isMobileLayout;
+      const off = st => {
+        const d = st.side === 'left' ? 1 : -1;
+        if (st.kind === 'intro') return null;
+        if (st.kind === 'trio') return M ? [2.2, 3, -5] : [4.6, 3, -4];
+        if (st.kind === 'social') return M ? [d * 2.2, 2.7, -5] : [d * 4.6, 3, -4];
+        if (st.kind === 'sun') return M ? [d * 2.4, 3, -5] : [d * 4.8, 3.2, -4];
+        return M ? [-d * 2.15, 2.05, 2] : [d * 4.2, 2.6, -3.5];
+      };
+      const E = ST.map(st => { const o = off(st); return o ? new THREE.Vector3(...st.pos).add(new THREE.Vector3(...o)) : astro.home.clone(); });
+      const SC = ST.map(st => st.kind === 'intro' ? 1.15 : M && st.kind === 'single' ? .42 : .6);
+      // each leg arcs up and out a little, alternating sides, so the flights don't look the same
+      const C = E.slice(1).map((e, i) => E[i].clone().lerp(e, .5).add(new THREE.Vector3((i % 2 ? -1 : 1) * (M ? 1 : 2.5), M ? 1.2 : 3 + (i % 3), 0)));
       astroPath = q => {
-        const o = new THREE.Vector3();
-        if (q <= 1) { const k = 1 - Math.pow(1 - clamp(q), 2.2), m = 1 - k; return o.copy(astro.home).multiplyScalar(m * m).addScaledVector(C, 2 * m * k).addScaledVector(E, k * k); }
-        const k = clamp((q - 1) / .7); return o.copy(E).lerp(F, k * k);
+        q = clamp(q, 0, ST.length - 1);
+        const i = Math.min(ST.length - 2, Math.floor(q)), u = q - i;
+        const k = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2, m = 1 - k;   // smooth take-off and landing
+        const o = new THREE.Vector3().copy(E[i]).multiplyScalar(m * m).addScaledVector(C[i], 2 * m * k).addScaledVector(E[i + 1], k * k);
+        o.w = SC[i] + (SC[i + 1] - SC[i]) * k; o.leg = i; o.u = u; return o;
       };
     }
-    _ap.copy(astroPath(s)); _an.copy(astroPath(s + .03));
-    if (_an.distanceToSquared(_ap) < 1e-6) _an.copy(_ap).sub(astroPath(s - .03)).add(_ap);
-    const fly = clamp(s / .12) * Math.min(1, Math.abs(s - 1) / .12) * (1 - clamp((s - 1.55) / .15));
+    // he leads the camera a little in whichever direction you scroll
+    const lead = clamp(sVel * .18, -.22, .22), q = clamp(s + lead, 0, ST.length - 1);
+    const here = astroPath(q); _ap.copy(here); _an.copy(astroPath(q + .02));
+    if (_an.distanceToSquared(_ap) < 1e-8) _an.copy(_ap).sub(astroPath(q - .02)).add(_ap);
+    if (sVel < -.02) _an.copy(_ap).multiplyScalar(2).sub(_an);   // flying back: face the other way
+    const near = Math.abs(q - Math.round(q));
+    const fly = clamp(near / .1);
     const bob = reduce ? 0 : Math.sin(t * .8) * .14 * (1 - fly * .6);
-    astro.position.set(_ap.x, _ap.y + bob, _ap.z);
-    astro.visible = s < 1.75;
-    astro.scale.setScalar(s <= 1 ? 1.15 - .55 * clamp(s) : .6 * (1 - clamp((s - 1) / .7)));
+    astro.position.set(_ap.x + (reduce ? 0 : Math.sin(t * .37) * .1 * (1 - fly)), _ap.y + bob, _ap.z);
+    astro.visible = true;
+    astro.scale.setScalar(here.w);
     // turn from facing you (3/4) to heading along the path, backpack toward the camera
     const rest = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, reduce ? 0 : Math.sin(t * .23) * .12, 0));
     _am.lookAt(_an, _ap, _up); _aq.setFromRotationMatrix(_am);
     const head = new THREE.Quaternion().multiplyQuaternions(_aq, new THREE.Quaternion().setFromEuler(new THREE.Euler(1.0, 0, 0)));
     astro.quaternion.slerpQuaternions(rest, head, fly);
+    // a trick in the middle of each flight: somersault, barrel roll or a spin, never the same twice in a row
+    if (!reduce) {
+      const u = here.u, w = clamp((u - .25) / .5), e = w * w * (3 - 2 * w), trick = here.leg % 3;
+      _aq.setFromAxisAngle(trick === 0 ? _ax : trick === 1 ? _az : _up, e * Math.PI * 2 * (sVel < 0 ? -1 : 1));
+      astro.quaternion.multiply(_aq);
+    }
     U.body.rotation.set(.12 + (reduce ? 0 : Math.sin(t * .5) * .05), -.5 * (1 - fly) + (reduce ? 0 : Math.sin(t * .31) * .08), .1 + (reduce ? 0 : Math.sin(t * .4) * .06));
     // waves at you while you are at the start
-    const wave = Math.max(1 - clamp(s / .25), 1 - clamp(Math.abs(s - 1) / .2)) * (reduce ? 0 : 1);
+    const wave = (1 - clamp(near / .22)) * (reduce ? 0 : 1);
     U.R.sh.rotation.set(-.1 - wave * .2, 0, .5 + wave * 1.9);
     U.R.el.rotation.set(-.4 - wave * .3, 0, wave * (.5 + Math.sin(t * 5) * .35));
     // arms back and legs together while flying
@@ -1015,7 +1046,7 @@ function start() {
   // ---------- loop ----------
   const clock = new THREE.Clock(), cp = new THREE.Vector3(), cl = new THREE.Vector3(), wp = new THREE.Vector3();
   let sysT = 0; const mv = new THREE.Vector3();
-  let sNow = progress(), roll = 0, vx = 0, lastX = null, visible = true;
+  let sNow = progress(), sVel = 0, roll = 0, vx = 0, lastX = null, visible = true;
   document.addEventListener('visibilitychange', () => { visible = !document.hidden; clock.getDelta(); });
   function frame() {
     requestAnimationFrame(frame);
@@ -1023,7 +1054,9 @@ function start() {
     const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
     glide(dt);
     const target = progress();
-    sNow += (target - sNow) * (reduce ? 1 : 1 - Math.exp(-dt * 4.5));
+    // critically damped spring: no jerk when you start or stop scrolling, same feel up and down
+    if (reduce) { sNow = target; sVel = 0; }
+    else { const w = 5.2, h = dt / 2; for (let n = 0; n < 2; n++) { sVel += ((target - sNow) * w * w - 2 * w * sVel) * h; sNow += sVel * h; } if (Math.abs(target - sNow) < 1e-4 && Math.abs(sVel) < 1e-3) { sNow = target; sVel = 0; } }
     const u = clamp(sNow / (N - 1));
     posCurve.getPoint(u, cp); lookCurve.getPoint(u, cl);
     if (lastX !== null && dt > 0) vx += ((cp.x - lastX) / dt - vx) * .1; lastX = cp.x;
@@ -1071,7 +1104,7 @@ function start() {
     }
     const hidden = (v, R) => {
       if (!occ || -v.z < occ.z + 1) return false;
-      const z = -v.z, o = R / z, nx = (v.x / z - occ.x) / (occ.w + o), ny = (v.y / z - occ.y) / (occ.h + o);
+      const z = -v.z, o = Math.min(R / z, occ.w) * .5, nx = (v.x / z - occ.x) / (occ.w + o), ny = (v.y / z - occ.y) / (occ.h + o);
       return nx * nx + ny * ny < 1;
     };
     ports.forEach(p => {
@@ -1116,6 +1149,7 @@ function start() {
       hot = now; document.body.style.cursor = hot ? 'pointer' : '';
     }
     ui(sNow);
+    if (!reduce && launched && document.hasFocus()) adapt(dt);
     renderer.render(scene, camera);
     cssCamera.position.copy(camera.position).multiplyScalar(K); cssCamera.quaternion.copy(camera.quaternion);
     cssRenderer.render(cssScene, cssCamera);
