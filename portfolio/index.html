@@ -32,7 +32,7 @@
     @font-face{font-family:"Manrope";font-weight:400;font-display:swap;src:url(../fonts/manrope-latin-400-normal.woff2) format("woff2")}
     @font-face{font-family:"Manrope";font-weight:600;font-display:swap;src:url(../fonts/manrope-latin-600-normal.woff2) format("woff2")}
     :root{
-      --bg:#0b0a09;--ink:#ece8df;--dim:#a39d94;--faint:#6b665e;--line:rgba(236,232,223,.13);--accent:#c9b199;--glass:rgba(14,13,11,.72);
+      --bg:#0b0a09;--ink:#ece8df;--dim:#a39d94;--faint:#6b665e;--line:rgba(236,232,223,.13);--accent:#c9b199;--glass:rgba(14,13,11,.88);
       --serif:"Didot GFS",Didot,"Bodoni 72","Bodoni MT",Georgia,serif;
       --sans:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
       --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
@@ -56,7 +56,7 @@
     .js main{pointer-events:none}
     .card,.chrome{pointer-events:auto}
     .port{pointer-events:none!important}
-    .lens{position:absolute;inset:0;border-radius:50%;clip-path:circle(49.6%);overflow:hidden;background:#0b0a09 center/cover no-repeat;box-shadow:inset 0 0 60px rgba(0,0,0,.55);pointer-events:auto;cursor:pointer}
+    .lens{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:#0b0a09 center/cover no-repeat;pointer-events:auto;cursor:pointer}
     .port iframe{position:absolute;left:0;top:0;width:80%;height:80%;transform:scale(1.25);transform-origin:0 0;border:0;background:#fff;pointer-events:none;opacity:0;transition:opacity .9s}
     .port.ready iframe{opacity:1}
     /* lit from the upper left like the rest of the scene: highlight, night side, coloured limb */
@@ -136,7 +136,7 @@
     main{position:relative;z-index:2}
     .sec{position:relative;min-height:150vh;padding:0 var(--pad)}
     .sec.short{min-height:110vh}
-    .card{position:fixed;top:50%;left:var(--pad);z-index:3;max-height:calc(100vh - 150px);overflow:auto;scrollbar-width:thin;width:min(440px,38vw);padding:26px 26px 24px;border:1px solid var(--line);border-radius:14px;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 30px 80px -30px rgba(0,0,0,.8)}
+    .card{position:fixed;top:50%;left:var(--pad);z-index:3;max-height:calc(100vh - 150px);overflow:auto;scrollbar-width:thin;width:min(440px,38vw);padding:26px 26px 24px;border:1px solid var(--line);border-radius:14px;background:var(--glass);-webkit-box-shadow:0 30px 80px -30px rgba(0,0,0,.8)}
     .right .card{left:auto;right:var(--pad)}
     .card{transform:translateY(-50%)}
     .js .card{opacity:0;visibility:hidden;transform:translateY(calc(-50% + 30px)) scale(.98);transition:opacity .6s,transform .6s cubic-bezier(.2,.8,.2,1),visibility .6s}
@@ -383,7 +383,7 @@ function start() {
   const N = sections.length;
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
-  const prMax = Math.min(devicePixelRatio || 1, small ? 1.5 : 1.6), prMin = Math.min(prMax, small ? .9 : 1);
+  const prMax = Math.min(devicePixelRatio || 1, small ? 1.5 : 1.35), prMin = Math.min(prMax, small ? .85 : .9);
   let pr = prMax, slowT = 0, fastT = 0, ema = 1 / 60;
   renderer.setPixelRatio(pr);
   // keep the frame rate up: render a little softer while the device struggles, sharpen again when it has room
@@ -1027,7 +1027,7 @@ function start() {
       const k = Math.min(1, (performance.now() - tw.t0) / tw.dur), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
       jump(tw.from + (tw.to - tw.from) * e); if (k >= 1) { tw = null; setY = -1; } return;
     }
-    sy += (gy - sy) * (1 - Math.exp(-dt * 7));
+    sy += (gy - sy) * (1 - Math.exp(-dt * 16));
     if (Math.abs(gy - sy) < .5) { sy = gy; gy = null; }
     jump(sy); if (gy === null) setY = -1;
   }
@@ -1068,7 +1068,7 @@ function start() {
     const target = progress();
     // critically damped spring: no jerk when you start or stop scrolling, same feel up and down
     if (reduce) { sNow = target; sVel = 0; }
-    else { const w = 5.2, h = dt / 2; for (let n = 0; n < 2; n++) { sVel += ((target - sNow) * w * w - 2 * w * sVel) * h; sNow += sVel * h; } if (Math.abs(target - sNow) < 1e-4 && Math.abs(sVel) < 1e-3) { sNow = target; sVel = 0; } }
+    else { const w = 9, h = dt / 2; for (let n = 0; n < 2; n++) { sVel += ((target - sNow) * w * w - 2 * w * sVel) * h; sNow += sVel * h; } if (Math.abs(target - sNow) < 1e-4 && Math.abs(sVel) < 1e-3) { sNow = target; sVel = 0; } }
     const u = clamp(sNow / (N - 1));
     posCurve.getPoint(u, cp); lookCurve.getPoint(u, cl);
     if (lastX !== null && dt > 0) vx += ((cp.x - lastX) / dt - vx) * .1; lastX = cp.x;
@@ -1100,6 +1100,7 @@ function start() {
     starT.value = t;
     stations.forEach((st, i) => {
       const c = st.name, u = c.userData, d = Math.abs(sNow - i);
+      st.g.visible = d < 2.4;   // skip drawing planets far down the road
       c.quaternion.copy(camera.quaternion);   // parallel to the screen, so the words stay level
       // the name draws itself as you arrive, and again on the next visit
       if (d < .55 && launched) u.rv = reduce ? 1 : Math.min(1, u.rv + dt / 1.8); else if (d > 1.4) u.rv = 0;
@@ -1107,7 +1108,6 @@ function start() {
     });
 
     // live windows: load once the camera has (nearly) arrived, drop them when far away, hide what is behind us
-    const settled = Math.abs(target - sNow) < .1;
     // the live windows are drawn on a layer above the 3D scene, so hide any that sit behind the astronaut
     let occ = null;
     if (astro && astro.visible) {
@@ -1121,11 +1121,10 @@ function start() {
     };
     ports.forEach(p => {
       const d = Math.abs(sNow - p.station);
-      if (!p.loaded && d < .45 && settled) load(p);
-      else if (p.loaded && d > 1.6) unload(p);
+      if (p.loaded && d > .9) unload(p);   // live sites load only when clicked: a running site inside a moving 3D window is the heaviest thing on the page
       p.g.getWorldPosition(p.obj.position); p.g.getWorldQuaternion(p.obj.quaternion);
       p.wp.copy(p.obj.position).applyMatrix4(camera.matrixWorldInverse); p.obj.position.multiplyScalar(K);
-      p.obj.visible = p.wp.z < -p.R && p.wp.z > -150 && !hidden(p.wp, p.R);
+      p.obj.visible = d < 1.8 && p.wp.z < -p.R && p.wp.z > -150 && !hidden(p.wp, p.R);
       if (p === activePort && d > .35) setActive(null);
     });
     sats.forEach(q => {
