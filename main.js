@@ -313,9 +313,10 @@
     fields.forEach(f => data[f.name] = f.value.trim());
     Object.assign(data, extra);
     btn.disabled = true; msg.className = 'sform__msg'; msg.textContent = 'Αποστολή…';
-    // όριο χρόνου: αν η υπηρεσία αργεί, δεν μένουμε για πάντα στο «Αποστολή…»
+    // η υπηρεσία συχνά απαντά μετά από 30-45 δευτ. ενώ το μήνυμα έχει φύγει, γι' αυτό περιμένουμε έως 90
     const ctrl = new AbortController(), slow = setTimeout(() => msg.textContent = 'Αποστολή… (λίγο ακόμα)', 6000);
-    const stop = setTimeout(() => ctrl.abort(), 20000);
+    const slower = setTimeout(() => msg.textContent = 'Στέλνεται ακόμα. Μην κλείσεις τη σελίδα.', 20000);
+    const stop = setTimeout(() => ctrl.abort(), 90000);
     try {
       const r = await fetch(FORM_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data), signal: ctrl.signal });
       const out = await r.json().catch(() => ({}));
@@ -323,8 +324,10 @@
       form.reset(); msg.className = 'sform__msg is-ok'; msg.textContent = 'Το μήνυμα στάλθηκε! Θα σου απαντήσουμε σύντομα.';
     } catch (e) {
       msg.className = 'sform__msg is-err';
-      msg.innerHTML = `Δεν στάλθηκε. Στείλε μας στο <a href="mailto:${FORM_TO}">${FORM_TO}</a>.`;
-    } finally { clearTimeout(slow); clearTimeout(stop); btn.disabled = false; }
+      // μετά από λήξη χρόνου δεν ξέρουμε αν έφτασε, οπότε δεν λέμε «δεν στάλθηκε»
+      const lead = e.name === 'AbortError' ? 'Δεν πήραμε επιβεβαίωση ότι στάλθηκε.' : 'Δεν στάλθηκε.';
+      msg.innerHTML = `${lead} Στείλε μας στο <a href="mailto:${FORM_TO}">${FORM_TO}</a>.`;
+    } finally { clearTimeout(slow); clearTimeout(slower); clearTimeout(stop); btn.disabled = false; }
   };
   $('#contactForm').addEventListener('submit', e => { e.preventDefault(); sendForm(e.currentTarget); });
   $('#planForm').addEventListener('submit', e => {
