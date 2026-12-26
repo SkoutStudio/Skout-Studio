@@ -1,0 +1,14 @@
+{
+  // Cloudflare Workers static hosting. Build settings: branch main, deploy command "npx wrangler deploy".
+  "name": "skout-studio",
+  "compatibility_date": "2026-11-01",
+  "main": "worker.js",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    // Only .html addresses go through worker.js; every other request is a free static asset request.
+    "run_worker_first": ["/*.html"]
+  }
+}
